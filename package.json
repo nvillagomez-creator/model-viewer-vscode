@@ -2,7 +2,7 @@
   "name": "3d-model-viewer",
   "displayName": "STL Viewer, OBJ Viewer, GLB & glTF Viewer",
   "description": "STL viewer, OBJ viewer, GLB viewer and glTF viewer for 3D models in VS Code. Also opens PLY and 3MF, with wireframe, glTF animations, a scene tree, model stats, point-to-point measuring and PNG screenshots, all offline.",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -133,6 +133,11 @@
         "command": "modelViewer.payWithPayPal",
         "title": "Pay for Zovo Pro with PayPal (USD 19, team of 5 USD 59)",
         "category": "Zovo Pro"
+      },
+      {
+        "command": "modelViewer.payByCard",
+        "title": "Pay for Zovo Pro by card (USD 19)",
+        "category": "Zovo Pro"
       }
     ],
     "menus": {
@@ -166,6 +171,10 @@
         },
         {
           "command": "modelViewer.payWithPayPal",
+          "when": "(config.modelViewer.showProFeatures || modelViewer.proLicensed)"
+        },
+        {
+          "command": "modelViewer.payByCard",
           "when": "(config.modelViewer.showProFeatures || modelViewer.proLicensed)"
         }
       ]

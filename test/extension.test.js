@@ -62,7 +62,7 @@ test('activate registers the custom editor and the commands; manifest matches', 
   ext.activate(ctxOf());
   assert.equal(vscodeMock.window.registered[0][0], 'modelViewer.preview');
   assert.equal(vscodeMock.window.registered[0][2].supportsMultipleEditorsPerDocument, true);
-  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payWithPayPal', 'modelViewer.removeLicense', 'modelViewer.supportDeveloper', 'modelViewer.unlockWithSponsors']);
+  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.removeLicense', 'modelViewer.supportDeveloper', 'modelViewer.unlockWithSponsors']);
   const pkg = require('../package.json');
   assert.equal(pkg.contributes.customEditors[0].viewType, ext.VIEW_TYPE);
   assert.deepEqual(pkg.contributes.customEditors[0].selector.map(s => s.filenamePattern), ['*.glb', '*.gltf', '*.stl', '*.obj', '*.ply', '*.3mf']);
@@ -239,8 +239,8 @@ test('pro: print check uses one try per tab; after 3 tabs the click shows one mo
   assert.match(modal[1].detail, /used the 3 free tries/);
   assert.match(modal[1].detail, /USD 19 once/);
   assert.match(modal[1].detail, /stays free/);
-  // EXEC19 buy path v2: [Get Zovo Pro, USD 19] [Pay with PayPal] [I already paid], no card button (gumroad_pro empty)
-  assert.deepEqual(modal.slice(2), ['Get Zovo Pro, USD 19', 'Pay with PayPal', 'I already paid']);
+  // CARDROLL2 card1: [Pay by card (USD 19)] [Get Zovo Pro with GitHub Sponsors] [Pay with PayPal] [Enter a key] (card_buy_url set)
+  assert.deepEqual(modal.slice(2), ['Pay by card (USD 19)', 'Get Zovo Pro with GitHub Sponsors', 'Pay with PayPal', 'Enter a key']);
   assert.match(modal[1].detail, /Section view and Turntable export here/);
   // the other tools still have their own tries
   await g.send({ type: 'proAsk', feature: 'section' });
