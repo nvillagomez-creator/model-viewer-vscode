@@ -77,7 +77,7 @@ PLY files without faces open as point clouds, with their colours.
 | `modelViewer.upAxis` | auto | Z up for STL and 3MF, Y up for the rest. Set y or z to force one. |
 | `modelViewer.maxFileMB` | 1024 | Files larger than this show a message and are not read |
 | `modelViewer.askForRating` | true | Ask for a rating after models opened without an error in 2 sessions at least 4 hours apart. "Later" asks one more time after 7 days, "No thanks" never again. It never asks after an error. In Cursor, Windsurf and VSCodium "Rate it" opens Open VSX. Turn it off with `false`. |
-| `modelViewer.showSupportLinks` | true | Show the small Sponsor and More free viewers links in the status line. |
+| `modelViewer.showSupportLinks` | true | Show the small Rate, More free viewers, Zovo Pro and PayPal links in the status line. |
 | `modelViewer.showProFeatures` | true | Off: hide the Pro tools (Print check, Section, Turntable), their PRO badges and the Zovo Pro commands, so you see only the free viewer. With a Zovo Pro license they always show. |
 
 ## Pro tools for 3D printing and sharing
@@ -106,17 +106,17 @@ A free try of the print check or the section view covers one open file tab, so y
 
 Zovo Pro is USD 19 once, on GitHub Sponsors (the ["$19 one time" tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878)) or by PayPal, and it unlocks the Pro features in every Zovo VS Code viewer: this one, [Hex Viewer](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-hex-viewer) and [DOCX Viewer](https://marketplace.visualstudio.com/items?itemName=zovo.docx-viewer-vscode) today, and the Pro features other Zovo viewers get later. See [what Zovo Pro includes](https://theluckystrike.github.io/zovo-plugin-factory/pro.html).
 
-- "Get Zovo Pro" (in the panel, or the command "3D Model Viewer: Get Zovo Pro") opens the Zovo Pro tier on GitHub Sponsors in your browser.
-- Then run "3D Model Viewer: Unlock Zovo Pro with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? If you bought it before, or you have a monthly sponsorship of USD 10 or more that is still running, this is all you need. The "$15 one time" and "$5 a month" tiers on the same page are for Obsidian plugins and do not include Zovo Pro.
+- "Get Zovo Pro, USD 19" (in the panel, or the command "Zovo Pro: Get Zovo Pro") opens the Zovo Pro tier on GitHub Sponsors in your browser.
+- Then run "Zovo Pro: I already paid: unlock with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? If you bought it before, or you have a monthly sponsorship of USD 10 or more that is still running, this is all you need. The "$15 one time" and "$5 a month" tiers on the same page are for Obsidian plugins and do not include Zovo Pro.
 - No GitHub account? Send USD 19 to [paypal.com/paypalme/najzzz/19](https://www.paypal.com/paypalme/najzzz/19) with "Zovo Pro" in the note, and you get a license key by email within a day.
-- If you got a license key (it starts with ZOVO1.), paste it with "3D Model Viewer: Enter Zovo Pro License Key". The key is checked on your computer and kept in VS Code's secret storage.
-- "3D Model Viewer: Remove Zovo Pro from This Editor" removes it.
+- If you got a license key (it starts with ZOVO1.), paste it with "Zovo Pro: Enter Zovo Pro license key". Turn Pro on once: the other Zovo extensions on the same computer read it from `~/.zovo/pro.json` (readable only by you; the key, or your GitHub login and tier, never a token) and are Pro too, with no second sign-in or paste. The key is checked on your computer and kept in VS Code's secret storage.
+- "Zovo Pro: Remove Zovo Pro from this editor" removes it.
 
 Nothing about Pro shows up on its own: there is no popup when a file opens, no counter and no reminder. A Pro tool explains itself only when you click it after its free tries. `modelViewer.showProFeatures: false` hides the Pro tools.
 
 ## Privacy and safety
 
-The extension has no telemetry and makes no network calls, except one call to GitHub when you choose "Unlock Zovo Pro with GitHub Sponsors" (a monthly sponsor gets one silent recheck every 30 days). A license key is checked on your computer. "Get Zovo Pro" opens a page in your browser. The model file is never written. The extension writes only the files you save: the Screenshot PNG, and with Pro the print check report, the section SVG and the turntable GIF or PNG frames. The webview runs under a strict Content Security Policy with no remote sources, and names from the file are shown as plain text. Sibling files (`.bin`, `.mtl`, textures) load only from the model folder and the open workspace folders.
+The extension has no telemetry and makes no network calls, except one call to GitHub when you choose "Zovo Pro: I already paid: unlock with GitHub Sponsors" (a monthly sponsor gets one silent recheck every 30 days). A license key is checked on your computer. "Get Zovo Pro, USD 19" opens a page in your browser. The model file is never written. The extension writes only the files you save: the Screenshot PNG, and with Pro the print check report, the section SVG and the turntable GIF or PNG frames. After you turn on Zovo Pro it also writes `~/.zovo/pro.json`, so your other Zovo extensions are Pro too. The webview runs under a strict Content Security Policy with no remote sources, and names from the file are shown as plain text. Sibling files (`.bin`, `.mtl`, textures) load only from the model folder and the open workspace folders.
 
 ## Limits
 
@@ -130,7 +130,9 @@ The extension has no telemetry and makes no network calls, except one call to Gi
 
 ## Support Zovo
 
-Zovo extensions are free, with no ads and no tracking. They are made by [theluckystrike](https://github.com/theluckystrike) on GitHub. If this one saves you time, you can support the work:
+Zovo Pro: USD 19 once, every Zovo viewer. [Get Zovo Pro on GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878) to turn on the Pro tools in this extension and in the other Zovo extensions you use. The free features stay free.
+
+Zovo extensions have no ads and no tracking. They are made by [theluckystrike](https://github.com/theluckystrike) on GitHub. You can also support the work with no Pro:
 
 - [Sponsor on GitHub](https://github.com/sponsors/theluckystrike)
 - [PayPal](https://www.paypal.com/paypalme/najzzz)
@@ -146,7 +148,7 @@ Open a [format request](https://github.com/theluckystrike/model-viewer-vscode/is
 - [GCode Viewer, CNC Viewer & 3D Print Preview](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-gcode-viewer) shows GCode toolpaths in 3D layer by layer, with print time and filament use.
 - [MP4, MOV, MKV & WebM Viewer, Video Player & Preview with Sound](https://marketplace.visualstudio.com/items?itemName=zovo.video-preview-with-sound) plays MP4, MOV, MKV and WebM files with their sound.
 - [Audio Player & WAV Player, Music & Wave Viewer (MP3, FLAC)](https://marketplace.visualstudio.com/items?itemName=zovo.audio-preview-vscode) plays audio files with a waveform, a spectrogram and LUFS loudness.
-- [Font Viewer, TTF Viewer, OTF & WOFF Viewer, Font Preview](https://marketplace.visualstudio.com/items?itemName=zovo.font-viewer-vscode) opens TTF, OTF, WOFF, WOFF2 and TTC fonts with a glyph grid, a type tester with variable axes and the license fields.
+- [Font Viewer, TTF Viewer, OTF & WOFF Viewer, Font Preview](https://marketplace.visualstudio.com/items?itemName=zovo.font-viewer-vscode) opens TTF, OTF and WOFF fonts with a glyph grid and a type tester.
 
 See [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).
 

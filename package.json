@@ -2,7 +2,7 @@
   "name": "3d-model-viewer",
   "displayName": "STL Viewer, OBJ Viewer, GLB & glTF Viewer",
   "description": "STL viewer, OBJ viewer, GLB viewer and glTF viewer for 3D models in VS Code. Also opens PLY and 3MF, with wireframe, glTF animations, a scene tree, model stats, point-to-point measuring and PNG screenshots, all offline.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -111,23 +111,28 @@
       },
       {
         "command": "modelViewer.getPro",
-        "title": "Get Zovo Pro (USD 19 once, all Zovo viewers)",
-        "category": "3D Model Viewer"
+        "title": "Get Zovo Pro (USD 19 once, all 22 Zovo extensions)",
+        "category": "Zovo Pro"
       },
       {
         "command": "modelViewer.unlockWithSponsors",
-        "title": "Unlock Zovo Pro with GitHub Sponsors",
-        "category": "3D Model Viewer"
+        "title": "I already paid: unlock with GitHub Sponsors",
+        "category": "Zovo Pro"
       },
       {
         "command": "modelViewer.enterLicenseKey",
-        "title": "Enter Zovo Pro License Key",
-        "category": "3D Model Viewer"
+        "title": "Enter Zovo Pro license key",
+        "category": "Zovo Pro"
       },
       {
         "command": "modelViewer.removeLicense",
-        "title": "Remove Zovo Pro from This Editor",
-        "category": "3D Model Viewer"
+        "title": "Remove Zovo Pro from this editor",
+        "category": "Zovo Pro"
+      },
+      {
+        "command": "modelViewer.payWithPayPal",
+        "title": "Pay for Zovo Pro with PayPal (USD 19, team of 5 USD 59)",
+        "category": "Zovo Pro"
       }
     ],
     "menus": {
@@ -157,6 +162,10 @@
         },
         {
           "command": "modelViewer.removeLicense",
+          "when": "(config.modelViewer.showProFeatures || modelViewer.proLicensed)"
+        },
+        {
+          "command": "modelViewer.payWithPayPal",
           "when": "(config.modelViewer.showProFeatures || modelViewer.proLicensed)"
         }
       ]
@@ -262,6 +271,14 @@
             "completionEvents": [
               "onCommand:workbench.action.openSettings"
             ]
+          },
+          {
+            "id": "zovo-related",
+            "title": "Files that often come with 3D models",
+            "description": "If your project also has DXF drawings or G-code files, these free Zovo extensions open them. A link opens the extension page, and you choose there whether to install it.\n[DXF Viewer](command:extension.open?%5B%22zovo.dxf-viewer%22%5D)\n[G-code Viewer](command:extension.open?%5B%22zovo.zovo-gcode-viewer%22%5D)",
+            "media": {
+              "markdown": "walkthrough/related.md"
+            }
           }
         ]
       }
@@ -286,6 +303,6 @@
     "url": "https://github.com/theluckystrike/model-viewer-vscode"
   },
   "sponsor": {
-    "url": "https://github.com/sponsors/theluckystrike"
+    "url": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878"
   }
 }

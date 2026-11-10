@@ -12,10 +12,13 @@
 const TRIAL_USES = 3;
 const PRICE_LINE = 'Zovo Pro is USD 19 once and unlocks the Pro features in every Zovo viewer. Already bought the "$19 one time" tier on GitHub Sponsors? Choose Unlock with GitHub Sponsors: it asks GitHub one question and sends nothing else. No GitHub account? Send USD 19 to paypal.com/paypalme/najzzz/19 with "Zovo Pro" in the note, and you get a license key by email.';
 
+const firstSentence = (t) => (String(t).match(/^.*?\.(?=\s|$)/) || [String(t)])[0];
+
 function createProGate(o) {
   const { vscode, context, sku, prefix, product, features, freeLine } = o;
   const enabled = o.enabled !== false;
-  const lic = o.license || o.createLicense({ vscode, context, sku, name: 'Zovo', commandPrefix: prefix });
+  // EXEC19 (buy path v2, module 2026-11-10.exec14): the module names this product and its other Pro tools in the panel.
+  const lic = o.license || o.createLicense({ vscode, context, sku, name: 'Zovo', product, proTools: Object.values(features).map((x) => x.title), commandPrefix: prefix });
   const trialKey = prefix + '.proTrial';
   const trials = () => Object.assign({}, context.globalState.get(trialKey) || {});
   const used = (f) => Number(trials()[f]) || 0;
@@ -32,8 +35,9 @@ function createProGate(o) {
 
   async function explain(f) {
     const ft = features[f];
-    const tried = used(f) >= TRIAL_USES ? `You have used the ${TRIAL_USES} free tries of ${ft.title.toLowerCase()} on this computer.\n\n` : '';
-    return lic.requirePro(ft.title, tried + ft.detail + '\n\n' + PRICE_LINE + '\n\n' + freeLine);
+    // EXEC19: structured panel text. The shared module writes the tries, the price, the other Pro tools, the count of
+    // Zovo extensions and "Everything that is free today stays free." PRICE_LINE and freeLine stay for older callers.
+    return lic.requirePro(ft.title, { detail: firstSentence(ft.detail), triesUsed: used(f) >= TRIAL_USES ? TRIAL_USES : 0 });
   }
 
   /** May the feature start now? True with a license or a free try left (the try is not used yet). Else the modal. */

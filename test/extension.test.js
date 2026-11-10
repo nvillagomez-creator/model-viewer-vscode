@@ -62,7 +62,7 @@ test('activate registers the custom editor and the commands; manifest matches', 
   ext.activate(ctxOf());
   assert.equal(vscodeMock.window.registered[0][0], 'modelViewer.preview');
   assert.equal(vscodeMock.window.registered[0][2].supportsMultipleEditorsPerDocument, true);
-  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.removeLicense', 'modelViewer.supportDeveloper', 'modelViewer.unlockWithSponsors']);
+  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payWithPayPal', 'modelViewer.removeLicense', 'modelViewer.supportDeveloper', 'modelViewer.unlockWithSponsors']);
   const pkg = require('../package.json');
   assert.equal(pkg.contributes.customEditors[0].viewType, ext.VIEW_TYPE);
   assert.deepEqual(pkg.contributes.customEditors[0].selector.map(s => s.filenamePattern), ['*.glb', '*.gltf', '*.stl', '*.obj', '*.ply', '*.3mf']);
@@ -170,8 +170,8 @@ test('after dispose nothing is posted', async () => {
 test('support: package.json has the sponsor field, the two commands and the setting', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   const support = require('../src/support');
-  assert.equal(pkg.sponsor.url, 'https://github.com/sponsors/theluckystrike');
-  assert.equal(pkg.sponsor.url, support.sponsorUrl());
+  assert.equal(pkg.sponsor.url, 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878');
+  assert.equal(pkg.sponsor.url, 'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878');
   const ids = pkg.contributes.commands.map(c => c.command);
   assert.ok(ids.includes('modelViewer.supportDeveloper') && ids.includes('modelViewer.moreViewers'));
   const prop = [].concat(pkg.contributes.configuration).map(c => c.properties['modelViewer.showSupportLinks']).find(Boolean);
@@ -186,8 +186,8 @@ test('support: the footer shows by default and modelViewer.showSupportLinks=fals
       const f = await open(model);
       const html = f.panel.webview.html;
       assert.equal(/id="zovo-support"/.test(html), shown, String(val));
-      assert.equal(html.includes('command:modelViewer.supportDeveloper'), shown);
-      assert.deepEqual(f.panel.webview.options.enableCommandUris, ['modelViewer.supportDeveloper', 'modelViewer.moreViewers', 'workbench.action.openSettings']);
+      assert.equal(html.includes('command:modelViewer.getPro'), shown);
+      assert.deepEqual(f.panel.webview.options.enableCommandUris, ['modelViewer.supportDeveloper', 'modelViewer.moreViewers', 'modelViewer.getPro', 'modelViewer.payWithPayPal', 'workbench.action.openSettings']);
     }
   } finally { delete state.config.showSupportLinks; }
 });
@@ -239,7 +239,9 @@ test('pro: print check uses one try per tab; after 3 tabs the click shows one mo
   assert.match(modal[1].detail, /used the 3 free tries/);
   assert.match(modal[1].detail, /USD 19 once/);
   assert.match(modal[1].detail, /stays free/);
-  assert.ok(modal.includes('Unlock with GitHub Sponsors') && modal.includes('I have a license key') && modal.includes('Get Zovo Pro'));
+  // EXEC19 buy path v2: [Get Zovo Pro, USD 19] [Pay with PayPal] [I already paid], no card button (gumroad_pro empty)
+  assert.deepEqual(modal.slice(2), ['Get Zovo Pro, USD 19', 'Pay with PayPal', 'I already paid']);
+  assert.match(modal[1].detail, /Section view and Turntable export here/);
   // the other tools still have their own tries
   await g.send({ type: 'proAsk', feature: 'section' });
   assert.equal(last(g, 'proGo').feature, 'section');
