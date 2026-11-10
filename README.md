@@ -1,3 +1,5 @@
+Zovo Pro: USD 19 once, every Zovo tool. Here it adds [3 Pro tools](#pro-tools-for-3d-printing-and-sharing): a print check, a section view and a turntable GIF export. Opening, measuring and the scene tree stay free.
+
 # STL Viewer, OBJ Viewer, GLB & glTF Viewer
 
 ![License MIT](https://img.shields.io/badge/license-MIT-blue)
@@ -104,8 +106,9 @@ A free try of the print check or the section view covers one open file tab, so y
 
 ### Getting Pro
 
-Zovo Pro is USD 19 once, on GitHub Sponsors (the ["$19 one time" tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878)) or by PayPal, and it unlocks the Pro features in every Zovo VS Code viewer: this one, [Hex Viewer](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-hex-viewer) and [DOCX Viewer](https://marketplace.visualstudio.com/items?itemName=zovo.docx-viewer-vscode) today, and the Pro features other Zovo viewers get later. See [what Zovo Pro includes](https://theluckystrike.github.io/zovo-plugin-factory/pro.html).
+Zovo Pro is USD 19 once, by card, on GitHub Sponsors (the ["$19 one time" tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878)) or by PayPal, and it unlocks the Pro features in every Zovo VS Code viewer: this one, [Hex Viewer](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-hex-viewer) and [DOCX Viewer](https://marketplace.visualstudio.com/items?itemName=zovo.docx-viewer-vscode) today, and the Pro features other Zovo viewers get later. See [what Zovo Pro includes](https://theluckystrike.github.io/zovo-plugin-factory/pro.html).
 
+- "Pay by card (USD 19)" (the first button in the Pro panel, or the command "Zovo Pro: Pay for Zovo Pro by card (USD 19)") opens a card checkout in your browser; no GitHub account is needed. After you pay, the page shows your license key, which starts with `ZOVO1.`. Paste it with "Zovo Pro: Enter Zovo Pro license key".
 - "Get Zovo Pro, USD 19" (in the panel, or the command "Zovo Pro: Get Zovo Pro") opens the Zovo Pro tier on GitHub Sponsors in your browser.
 - Then run "Zovo Pro: I already paid: unlock with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? If you bought it before, or you have a monthly sponsorship of USD 10 or more that is still running, this is all you need. The "$15 one time" and "$5 a month" tiers on the same page are for Obsidian plugins and do not include Zovo Pro.
 - No GitHub account? Send USD 19 to [paypal.com/paypalme/najzzz/19](https://www.paypal.com/paypalme/najzzz/19) with "Zovo Pro" in the note, and you get a license key by email within a day.
