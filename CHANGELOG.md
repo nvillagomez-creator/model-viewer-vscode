@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.4 (2026-11-11)
+
+- The "Zovo Pro, USD 19" footer link, "Get Zovo Pro" in the Command Palette and "Support the developer" open one short list: Pay by card (USD 19, no account) first, then GitHub Sponsors, PayPal and Enter a key. Nothing opens until you pick, and Escape opens nothing. The list says that VS Code asks once before it opens the checkout page. The Pro panel keeps its buttons, with the same line at the end.
+- The footer link "Zovo Pro, USD 19" is never cut in a narrow editor.
+- The rating question waits for a second good file at least 30 minutes after the first, never in the first 2 minutes of a window, and still asks at most 2 times in all.
+- README: the first screen shows what the extension does, a real screenshot, then what Zovo Pro adds and its price.
+- Nothing else changed: everything free stays free, and nothing shows when you open a file.
+
 ## 0.2.3 (2026-11-10)
 
 - Zovo Pro panel: Pay by card (USD 19) comes first, then GitHub Sponsors, PayPal and Enter a key. A Pay by card command is in the Zovo Pro palette group. After a card payment the checkout page shows your license key.

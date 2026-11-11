@@ -1,16 +1,16 @@
-Zovo Pro: USD 19 once, every Zovo tool. Here it adds [3 Pro tools](#pro-tools-for-3d-printing-and-sharing): a print check, a section view and a turntable GIF export. Opening, measuring and the scene tree stay free.
-
 # STL Viewer, OBJ Viewer, GLB & glTF Viewer
 
-![License MIT](https://img.shields.io/badge/license-MIT-blue)
-![Works offline](https://img.shields.io/badge/network-none-green)
-![VS Code 1.90+](https://img.shields.io/badge/VS%20Code-1.90%2B-007ACC)
-
-Click a `.glb`, `.gltf`, `.stl`, `.obj`, `.ply` or `.3mf` file and turn it, measure it and play its animations without leaving VS Code.
+Click a `.stl`, `.obj`, `.glb`, `.gltf`, `.ply` or `.3mf` file to turn it, measure it and play its animations inside VS Code.
 
 ![A robot arm GLB open in 3D Model Viewer inside VS Code. The Wave clip is playing. The panel on the right lists 10 meshes, 1,738 vertices, 1,840 triangles, 4 materials, 3 animations and a size of 0.84 by 1.64 by 0.84 metres, and the scene tree shows Base, Turntable, Shoulder, LowerArm, Elbow, UpperArm, Wrist, Camera and the two fingers, each with a visibility checkbox.](https://github.com/theluckystrike/model-viewer-vscode/raw/HEAD/images/robot-arm.png)
 
 *Real output from VS Code 1.142 on macOS. The file is `robot-arm.glb`, made by `scripts/make-samples.mjs`. `scripts/e2e-vscode.mjs` installed the packaged extension in a clean VS Code profile, opened the file and saved the window through the debug port.*
+
+Zovo Pro: USD 19 once. Here it adds a print check, a section view and a turntable GIF export, with 3 free tries each ([details](#pro-tools-for-3d-printing-and-sharing)). Opening, measuring and the scene tree stay free. Pay by card (no account), with GitHub Sponsors or with PayPal; one payment turns on Pro in every Zovo extension on this computer.
+
+![License MIT](https://img.shields.io/badge/license-MIT-blue)
+![Works offline](https://img.shields.io/badge/network-none-green)
+![VS Code 1.90+](https://img.shields.io/badge/VS%20Code-1.90%2B-007ACC)
 
 - You see what is in the file. The panel counts vertices, triangles, materials and textures, gives the size in model units, and lists every node with a checkbox to hide it.
 - You can check a part before you print or ship it. Click two points to get the distance with its X, Y and Z parts, and switch on wireframe, vertex normals or the bounding box.
@@ -109,7 +109,8 @@ A free try of the print check or the section view covers one open file tab, so y
 Zovo Pro is USD 19 once, by card, on GitHub Sponsors (the ["$19 one time" tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679878)) or by PayPal, and it unlocks the Pro features in every Zovo VS Code viewer: this one, [Hex Viewer](https://marketplace.visualstudio.com/items?itemName=zovo.zovo-hex-viewer) and [DOCX Viewer](https://marketplace.visualstudio.com/items?itemName=zovo.docx-viewer-vscode) today, and the Pro features other Zovo viewers get later. See [what Zovo Pro includes](https://theluckystrike.github.io/zovo-plugin-factory/pro.html).
 
 - "Pay by card (USD 19)" (the first button in the Pro panel, or the command "Zovo Pro: Pay for Zovo Pro by card (USD 19)") opens a card checkout in your browser; no GitHub account is needed. After you pay, the page shows your license key, which starts with `ZOVO1.`. Paste it with "Zovo Pro: Enter Zovo Pro license key".
-- "Get Zovo Pro, USD 19" (in the panel, or the command "Zovo Pro: Get Zovo Pro") opens the Zovo Pro tier on GitHub Sponsors in your browser.
+- The footer link "Zovo Pro, USD 19", "Get Zovo Pro" in the panel and the command "Zovo Pro: Get Zovo Pro" open one short list: Pay by card (no account) first, then GitHub Sponsors, PayPal and Enter a key. VS Code asks once before it opens the checkout page; choose Open.
+- "GitHub Sponsors" in that list (or "Get Zovo Pro with GitHub Sponsors" in the Pro panel) opens the Zovo Pro tier on GitHub Sponsors in your browser.
 - Then run "Zovo Pro: I already paid: unlock with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? If you bought it before, or you have a monthly sponsorship of USD 10 or more that is still running, this is all you need. The "$15 one time" and "$5 a month" tiers on the same page are for Obsidian plugins and do not include Zovo Pro.
 - No GitHub account? Send USD 19 to [paypal.com/paypalme/najzzz/19](https://www.paypal.com/paypalme/najzzz/19) with "Zovo Pro" in the note, and you get a license key by email within a day.
 - If you got a license key (it starts with ZOVO1.), paste it with "Zovo Pro: Enter Zovo Pro license key". Turn Pro on once: the other Zovo extensions on the same computer read it from `~/.zovo/pro.json` (readable only by you; the key, or your GitHub login and tier, never a token) and are Pro too, with no second sign-in or paste. The key is checked on your computer and kept in VS Code's secret storage.

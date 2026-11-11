@@ -119,7 +119,7 @@ class ModelEditorProvider {
         }
         if (msg.type === 'proCmd') {
           if (!pro) return;
-          if (msg.cmd === 'getPro') await pro.license.getPro();
+          if (msg.cmd === 'getPro') await pro.license.getPro('panel'); // CARD2: the webview Pro section is a panel surface
           else if (msg.cmd === 'unlock') await pro.license.unlock();
           else if (msg.cmd === 'enterKey') await pro.license.unlock('license-key');
           else if (msg.cmd === 'hide') await vscode.commands.executeCommand('workbench.action.openSettings', 'modelViewer.showProFeatures');
