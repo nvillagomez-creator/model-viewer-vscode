@@ -1,12 +1,20 @@
 # STL Viewer, OBJ Viewer, GLB & glTF Viewer
 
-Click a `.stl`, `.obj`, `.glb`, `.gltf`, `.ply` or `.3mf` file to turn it, measure it and play its animations inside VS Code.
+Click a .stl, .obj, .glb, .gltf, .ply or .3mf file to turn it, measure it and play its animations in VS Code.
+
+![A robot arm GLB in 3D Model Viewer in VS Code, playing its Wave animation. The panel lists 10 meshes, 1,738 vertices, 1,840 triangles and the scene tree.](https://github.com/theluckystrike/model-viewer-vscode/raw/HEAD/images/list2-first.gif)
+
+- Vertex, triangle and material counts, the size, and every node with a checkbox.
+- Click two points to measure, and turn on wireframe, normals or the bounding box.
+- No network calls. It reads .bin, .mtl and texture files next to the model.
+
+Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds a print check (volume, weight, filament and cost, and a watertight check), a section view and a turntable GIF export, with 3 free tries each. Pay by card, no account needed ([what is free and what is Pro](#pro-tools-for-3d-printing-and-sharing)).
+
+## More about it
 
 ![A robot arm GLB open in 3D Model Viewer inside VS Code. The Wave clip is playing. The panel on the right lists 10 meshes, 1,738 vertices, 1,840 triangles, 4 materials, 3 animations and a size of 0.84 by 1.64 by 0.84 metres, and the scene tree shows Base, Turntable, Shoulder, LowerArm, Elbow, UpperArm, Wrist, Camera and the two fingers, each with a visibility checkbox.](https://github.com/theluckystrike/model-viewer-vscode/raw/HEAD/images/robot-arm.png)
 
 *Real output from VS Code 1.142 on macOS. The file is `robot-arm.glb`, made by `scripts/make-samples.mjs`. `scripts/e2e-vscode.mjs` installed the packaged extension in a clean VS Code profile, opened the file and saved the window through the debug port.*
-
-Zovo Pro: USD 19 once. Here it adds a print check, a section view and a turntable GIF export, with 3 free tries each ([details](#pro-tools-for-3d-printing-and-sharing)). Opening, measuring and the scene tree stay free. Pay by card (no account), with GitHub Sponsors or with PayPal; one payment turns on Pro in every Zovo extension on this computer.
 
 ![License MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Works offline](https://img.shields.io/badge/network-none-green)
