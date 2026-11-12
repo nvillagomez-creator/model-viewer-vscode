@@ -8,10 +8,17 @@
 //    run the existing tool command on the clicked file.
 // 3. The surface of the click (toolbar or ctx) goes to license.requirePro, so the card link carries
 //    <install id>_toolbar or <install id>_ctx. Clicks from anywhere else keep the card2 tags.
+// CYCLE2B (two quiet in-editor places that GitLens uses for its Pro features, nothing shown on open):
+// 4. Editor title bar: commands <prefix>.zovoTitle.<id> "Zovo Pro: <tool>" in the viewer tab's "..." menu (registerTitle),
+//    tagged title. Shown only while our viewer (or the listing's file type) is the active editor.
+// 5. Status bar: one "Pro tools" item that is visible only while our viewer is the active editor (registerStatus). A
+//    click lists the Pro tools with their free tries and "Get Zovo Pro" (tagged status). Hidden when Pro is owned, when
+//    the "show Pro tools" setting is off, and after the toolbar row's close button (same session flag).
 const reach1 = require('./license/reach1');
 
 let current = '';
-/** The surface of the Pro tool run in progress: 'toolbar', 'ctx' or '' (the gate passes it to requirePro). */
+/** The surface of the Pro tool run in progress: 'toolbar', 'ctx', 'title', 'status' or '' (the gate passes it to
+ *  requirePro). */
 function currentSurface() { return current; }
 /** Adds { surface } to a requirePro detail (string or object) only while a toolbar or ctx run is in progress. */
 function withSurface(detail) {
@@ -96,7 +103,8 @@ function createReach(o) {
   /** Command ids the webview's enableCommandUris must allow for the row. */
   const commandIds = () => [...new Set([...tools.map((t) => t.command), `${prefix}.getPro`])];
   function post(w) { try { const p = w.postMessage({ type: 'zovoReach1', html: rowHtml() }); if (p && p.then) p.then(undefined, () => false); } catch (e) { /* disposed */ } }
-  function refresh() { for (const w of views) post(w); }
+  const statusHooks = new Set();
+  function refresh() { for (const w of views) post(w); for (const f of statusHooks) f(); }
   /** Track a webview (custom editor or panel) so tries and license changes update its row. */
   function attach(webview, disposable) {
     views.add(webview);
@@ -117,17 +125,84 @@ function createReach(o) {
   }
   /** Registers <prefix>.zovoPro.<id> for each tool: the Explorer entry runs the tool on the clicked file (its folder
    *  for folder tools), tagged ctx. */
+  function runOn(t, uri, uris) {
+    const target = uri && uri.scheme && t.folder ? vscode.Uri.joinPath(uri, '..') : uri;
+    return target && target.scheme ? vscode.commands.executeCommand(t.command, target, t.folder ? [target] : uris) : vscode.commands.executeCommand(t.command);
+  }
   function registerCtx() {
     return tools.map((t) => {
-      const d = vscode.commands.registerCommand(`${prefix}.zovoPro.${t.id}`, (uri, uris) => runAs('ctx', () => {
-        const target = uri && uri.scheme && t.folder ? vscode.Uri.joinPath(uri, '..') : uri;
-        return target && target.scheme ? vscode.commands.executeCommand(t.command, target, t.folder ? [target] : uris) : vscode.commands.executeCommand(t.command);
+      const d = vscode.commands.registerCommand(`${prefix}.zovoPro.${t.id}`, (uri, uris) => runAs('ctx', () => runOn(t, uri, uris)));
+      context.subscriptions.push(d);
+      return d;
+    });
+  }
+  /** CYCLE2B: <prefix>.zovoTitle.<id> for the editor title bar "..." menu. VS Code passes the tab's file; the tool
+   *  runs on it (its folder for folder tools), tagged title. */
+  function registerTitle() {
+    return tools.map((t) => {
+      const d = vscode.commands.registerCommand(`${prefix}.zovoTitle.${t.id}`, (uri) => runAs('title', () => {
+        const u = uri && uri.scheme ? uri : null;
+        return runOn(t, u, u ? [u] : undefined);
       }));
       context.subscriptions.push(d);
       return d;
     });
   }
-  return { tools, rowHtml, headHtml, commandIds, refresh, attach, onMessage, wrap, registerCtx, get closed() { return closed; } };
+  /** CYCLE2B: the Uri of the active tab when it is one of our custom editors (viewTypes), else null. */
+  function activeCustomUri(viewTypes) {
+    try {
+      const g = vscode.window.tabGroups;
+      const tab = g && g.activeTabGroup && g.activeTabGroup.activeTab;
+      const inp = tab && tab.input;
+      return inp && typeof inp.viewType === 'string' && viewTypes.includes(inp.viewType) && inp.uri ? inp.uri : null;
+    } catch (e) { return null; }
+  }
+  /**
+   * CYCLE2B: a status bar item, visible only while activeUri() returns our viewer's file. s: { name (listing name),
+   * viewTypes? (custom editor ids), activeUri? (custom test), priority? }. Click: <prefix>.zovoStatus, a pick of the
+   * Pro tools with their tries, then "Get Zovo Pro". Hidden when Pro is owned, the setting is off or the row was closed.
+   */
+  function registerStatus(s) {
+    const w = vscode.window || {};
+    if (!tools.length) return null;
+    const activeUri = typeof s.activeUri === 'function' ? s.activeUri : () => activeCustomUri(s.viewTypes || []);
+    const align = vscode.StatusBarAlignment ? vscode.StatusBarAlignment.Right : 2;
+    const quiet = { text: '', tooltip: '', show() {}, hide() {}, dispose() {} }; // hosts with no status bar API
+    const item = typeof w.createStatusBarItem === 'function' ? w.createStatusBarItem(`${prefix}.zovoProStatus`, align, typeof s.priority === 'number' ? s.priority : 0) : quiet;
+    item.name = `Zovo Pro tools (${s.name})`;
+    item.command = `${prefix}.zovoStatus`;
+    const tries = () => reach1.remainingTries(context.globalState, triesKey, tools, o.maximum || reach1.DEFAULT_TRIES);
+    function update() {
+      if (!activeUri() || closed || licensed() || !shown()) { item.hide(); return; }
+      const left = tries();
+      item.text = '$(tools) Pro tools';
+      item.tooltip = `Zovo Pro tools for this file (${s.name}):\n${tools.map((t) => `${t.title}: ${reach1.triesLabel(left[t.id])}`).join('\n')}\nClick to pick one.`;
+      item.accessibilityInformation = { label: `Zovo Pro tools for this file, ${tools.length} tools`, role: 'button' };
+      item.show();
+    }
+    async function pick() {
+      const uri = activeUri();
+      const left = tries();
+      const items = tools.map((t) => ({ label: t.title, description: reach1.triesLabel(left[t.id]), tool: t }));
+      items.push({ label: 'Get Zovo Pro', description: 'pay once, for the Pro tools in every Zovo extension', buy: true });
+      if (typeof w.showQuickPick !== 'function') return undefined;
+      const p = await w.showQuickPick(items, { title: `Zovo Pro tools (${s.name})`, placeHolder: 'Pick a Pro tool to run on this file' });
+      if (!p) return undefined;
+      if (p.buy) return vscode.commands.executeCommand(`${prefix}.getPro`, { surface: 'status' });
+      return runAs('status', () => runOn(p.tool, uri, uri ? [uri] : undefined));
+    }
+    const subs = [item, vscode.commands.registerCommand(`${prefix}.zovoStatus`, pick)];
+    const on = (ev) => { if (typeof ev === 'function') { const d = ev(update); if (d) subs.push(d); } };
+    if (w.tabGroups) { on(w.tabGroups.onDidChangeTabs); on(w.tabGroups.onDidChangeTabGroups); }
+    on(w.onDidChangeActiveTextEditor);
+    if (vscode.workspace) on(vscode.workspace.onDidChangeConfiguration);
+    statusHooks.add(update);
+    subs.push({ dispose() { statusHooks.delete(update); } });
+    context.subscriptions.push(...subs);
+    update();
+    return { item, update, pick };
+  }
+  return { tools, rowHtml, headHtml, commandIds, refresh, attach, onMessage, wrap, registerCtx, registerTitle, registerStatus, activeCustomUri, get closed() { return closed; } };
 }
 
 module.exports = { createReach, currentSurface, withSurface, runAs, isToolbarArg, bootScript, CSS };

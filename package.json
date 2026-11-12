@@ -2,7 +2,7 @@
   "name": "3d-model-viewer",
   "displayName": "STL Viewer, OBJ Viewer, GLB & glTF Viewer",
   "description": "STL viewer, OBJ viewer, GLB viewer and glTF viewer for 3D models in VS Code. Also opens PLY and 3MF, with wireframe, glTF animations, a scene tree, model stats, point-to-point measuring and PNG screenshots, all offline.",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -165,6 +165,22 @@
       {
         "command": "modelViewer.zovoPro.turntable",
         "title": "Zovo Pro: Turntable export"
+      },
+      {
+        "command": "modelViewer.zovoTitle.print",
+        "title": "Zovo Pro: Print check"
+      },
+      {
+        "command": "modelViewer.zovoTitle.section",
+        "title": "Zovo Pro: Section view"
+      },
+      {
+        "command": "modelViewer.zovoTitle.turntable",
+        "title": "Zovo Pro: Turntable export"
+      },
+      {
+        "command": "modelViewer.zovoStatus",
+        "title": "Zovo Pro tools for this file"
       }
     ],
     "menus": {
@@ -317,6 +333,39 @@
         {
           "command": "modelViewer.zovoPro.turntable",
           "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoTitle.print",
+          "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoTitle.section",
+          "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoTitle.turntable",
+          "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoStatus",
+          "when": "false"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "modelViewer.zovoTitle.print",
+          "when": "activeCustomEditorId == modelViewer.preview && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoTitle.section",
+          "when": "activeCustomEditorId == modelViewer.preview && config.modelViewer.showProFeatures",
+          "group": "zovoPro@2"
+        },
+        {
+          "command": "modelViewer.zovoTitle.turntable",
+          "when": "activeCustomEditorId == modelViewer.preview && config.modelViewer.showProFeatures",
+          "group": "zovoPro@3"
         }
       ]
     },

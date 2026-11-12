@@ -62,7 +62,7 @@ test('activate registers the custom editor and the commands; manifest matches', 
   ext.activate(ctxOf());
   assert.equal(vscodeMock.window.registered[0][0], 'modelViewer.preview');
   assert.equal(vscodeMock.window.registered[0][2].supportsMultipleEditorsPerDocument, true);
-  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.printCheck', 'modelViewer.removeLicense', 'modelViewer.sectionView', 'modelViewer.supportDeveloper', 'modelViewer.turntableExport', 'modelViewer.unlockWithSponsors', 'modelViewer.zovoPro.print', 'modelViewer.zovoPro.section', 'modelViewer.zovoPro.turntable']);
+  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.printCheck', 'modelViewer.removeLicense', 'modelViewer.sectionView', 'modelViewer.supportDeveloper', 'modelViewer.turntableExport', 'modelViewer.unlockWithSponsors', 'modelViewer.zovoPro.print', 'modelViewer.zovoPro.section', 'modelViewer.zovoPro.turntable', 'modelViewer.zovoStatus', 'modelViewer.zovoTitle.print', 'modelViewer.zovoTitle.section', 'modelViewer.zovoTitle.turntable']); // CYCLE2B: + title bar, status bar
   const pkg = require('../package.json');
   assert.equal(pkg.contributes.customEditors[0].viewType, ext.VIEW_TYPE);
   assert.deepEqual(pkg.contributes.customEditors[0].selector.map(s => s.filenamePattern), ['*.glb', '*.gltf', '*.stl', '*.obj', '*.ply', '*.3mf']);

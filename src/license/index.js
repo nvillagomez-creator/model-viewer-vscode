@@ -108,8 +108,8 @@ const PAID_DESC = {
 const NO_KEY_LABEL = 'I paid with PayPal and have no key yet';
 const SUPPORT_PRO_LABEL = 'Zovo Pro: USD 19 once, unlocks the Pro tools in all Zovo extensions';
 // CARD2: the one buy pick (getPro with card_buy_url) and where the click came from.
-const SURFACES = ['footer', 'panel', 'palette', 'support', 'pill', 'menu', 'toolbar', 'ctx'];
-const SURFACE_ALIAS = { statusbar: 'footer', 'status-bar': 'footer', status: 'footer', explorer: 'menu', context: 'menu' };
+const SURFACES = ['footer', 'panel', 'palette', 'support', 'pill', 'menu', 'toolbar', 'ctx', 'title', 'status']; // CYCLE2B: title, status
+const SURFACE_ALIAS = { statusbar: 'footer', 'status-bar': 'footer', explorer: 'menu', context: 'menu' }; // CYCLE2B: status is its own tag
 const PICK_TITLE = `Zovo Pro: USD ${PRICE.one} once, for the Pro tools in every Zovo extension`;
 const PICK_CARD = `Pay by card, USD ${PRICE.one}, no account`;
 const PICK_SPONSORS = 'GitHub Sponsors';

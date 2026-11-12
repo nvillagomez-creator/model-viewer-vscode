@@ -260,6 +260,10 @@ function activate(context) {
   pro = createPro({ vscode, context });
   reach = createReach({ vscode, context, ...reachConfig, licensed: () => pro.isPro(), shown: () => pro.shown() });
   reach.registerCtx();
+  // CYCLE2B: "Zovo Pro: <tool>" in the editor title bar "..." menu, and the status bar item while our viewer is
+  // the active tab (src/reach.js). Nothing is shown on open beyond that; clicks are tagged title / status.
+  reach.registerTitle();
+  if (reachConfig.cycle2b && reachConfig.cycle2b.status) reach.registerStatus(reachConfig.cycle2b.status);
   context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('modelViewer.showProFeatures')) reach.refresh(); }));
   if (vscode.window.registerUriHandler) context.subscriptions.push(vscode.window.registerUriHandler({ handleUri: u => pro.handleUri(u) }));
   context.subscriptions.push(
