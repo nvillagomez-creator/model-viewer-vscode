@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5 (2026-11-12)
+
+- The viewer toolbar now has a small Zovo Pro row: Print check, Section view and Turntable export, each with the free tries left on this computer (3 per tool), and Get Zovo Pro. The × button hides it until you restart VS Code. It is not shown when you have Zovo Pro or when the Pro tools setting is off.
+- Right-click an STL, OBJ, PLY, 3MF, GLB or glTF file in the Explorer to run a Pro tool directly: the entries start with "Zovo Pro:".
+- Print Check, Section View and Turntable Export are also in the Command Palette while a model is open.
+- Nothing else changed: everything free stays free, and nothing opens or pops up when you open a file.
+
 ## 0.2.4 (2026-11-11)
 
 - The "Zovo Pro, USD 19" footer link, "Get Zovo Pro" in the Command Palette and "Support the developer" open one short list: Pay by card (USD 19, no account) first, then GitHub Sponsors, PayPal and Enter a key. Nothing opens until you pick, and Escape opens nothing. The list says that VS Code asks once before it opens the checkout page. The Pro panel keeps its buttons, with the same line at the end.

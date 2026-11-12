@@ -32,7 +32,7 @@ const vscodeMock = {
     setStatusBarMessage: t => { state.status.push(t); return { dispose() {} }; },
     registerUriHandler: () => ({ dispose() {} }),
   },
-  commands: { list: [], registerCommand(id) { this.list.push(id); return { dispose() {} }; }, executeCommand: async () => {} },
+  commands: { list: [], fns: {}, ran: [], registerCommand(id, fn) { this.list.push(id); this.fns[id] = fn; return { dispose() {} }; }, executeCommand: async (id, ...a) => { vscodeMock.commands.ran.push([id, ...a]); return vscodeMock.commands.fns[id] ? vscodeMock.commands.fns[id](...a) : undefined; } },
   env: { clipboard: { writeText: async t => { state.clipboard = t; } }, sessionId: 's1', openExternal: async () => true },
 };
 const origLoad = Module._load;
@@ -62,7 +62,7 @@ test('activate registers the custom editor and the commands; manifest matches', 
   ext.activate(ctxOf());
   assert.equal(vscodeMock.window.registered[0][0], 'modelViewer.preview');
   assert.equal(vscodeMock.window.registered[0][2].supportsMultipleEditorsPerDocument, true);
-  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.removeLicense', 'modelViewer.supportDeveloper', 'modelViewer.unlockWithSponsors']);
+  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.printCheck', 'modelViewer.removeLicense', 'modelViewer.sectionView', 'modelViewer.supportDeveloper', 'modelViewer.turntableExport', 'modelViewer.unlockWithSponsors', 'modelViewer.zovoPro.print', 'modelViewer.zovoPro.section', 'modelViewer.zovoPro.turntable']);
   const pkg = require('../package.json');
   assert.equal(pkg.contributes.customEditors[0].viewType, ext.VIEW_TYPE);
   assert.deepEqual(pkg.contributes.customEditors[0].selector.map(s => s.filenamePattern), ['*.glb', '*.gltf', '*.stl', '*.obj', '*.ply', '*.3mf']);
@@ -186,8 +186,9 @@ test('support: the footer shows by default and modelViewer.showSupportLinks=fals
       const f = await open(model);
       const html = f.panel.webview.html;
       assert.equal(/id="zovo-support"/.test(html), shown, String(val));
-      assert.equal(html.includes('command:modelViewer.getPro'), shown);
-      assert.deepEqual(f.panel.webview.options.enableCommandUris, ['modelViewer.supportDeveloper', 'modelViewer.moreViewers', 'modelViewer.getPro', 'modelViewer.payWithPayPal', 'workbench.action.openSettings']);
+      // REACH1: the toolbar row's script carries its own getPro link; the footer check looks at the page without it
+      assert.equal(html.replace(/<script nonce="[^"]+">\(function \(\) \{[\s\S]*?<\/script>/, '').includes('command:modelViewer.getPro'), shown);
+      assert.deepEqual(f.panel.webview.options.enableCommandUris, ['modelViewer.supportDeveloper', 'modelViewer.moreViewers', 'modelViewer.getPro', 'modelViewer.payWithPayPal', 'workbench.action.openSettings', 'modelViewer.printCheck', 'modelViewer.sectionView', 'modelViewer.turntableExport']);
     }
   } finally { delete state.config.showSupportLinks; }
 });
@@ -343,4 +344,62 @@ test('pro: no network on activation, open, ask or use (fetch is never called)', 
     await tick();
     assert.equal(calls, 0);
   } finally { global.fetch = orig; }
+});
+
+// ---------- REACH1 (lane REACHB): toolbar row, palette commands and Explorer entries start the webview Pro tools ----------
+test('reach1: the toolbar link starts print check in the active tab; the row shows the tries and Get Zovo Pro', async () => {
+  const ctx = ctxOf(); ext.activate(ctx);
+  const f = await proTab(ctx);
+  f.panel.active = true;
+  const html = f.panel.webview.html.replace(/\\u003c/g, '<').replace(/\\"/g, '"'); // the row sits as a JSON string in the boot script
+  assert.match(html, /zovo-reach1/);
+  assert.match(html, /Print check <small>3 free tries<\/small>/);
+  assert.ok(html.includes('command:modelViewer.printCheck?' + encodeURIComponent(JSON.stringify([{ surface: 'toolbar' }]))));
+  await vscodeMock.commands.fns['modelViewer.printCheck']({ surface: 'toolbar' });
+  assert.equal(last(f, 'zovoReachRun').feature, 'print');
+  // the webview then asks as usual and the try is used when it ran
+  await f.send({ type: 'proAsk', feature: 'print' });
+  await f.send({ type: 'proUsed', feature: 'print' });
+  assert.equal(ctx.globalState.data.get('modelViewer.proTrial').print, 1);
+  assert.match(last(f, 'zovoReach1').html, /Print check <small>2 tries left<\/small>/);
+  f.panel.active = false;
+});
+
+test('reach1: the Explorer entry opens the file and starts the tool when the tab is ready; no tries left = modal tagged ctx', async () => {
+  const ctx = ctxOf(); ext.activate(ctx);
+  vscodeMock.commands.ran.length = 0;
+  const other = path.join(tmp, 'other.stl'); fs.writeFileSync(other, Buffer.alloc(84 + 50));
+  await vscodeMock.commands.fns['modelViewer.zovoPro.section'](uriOf(other), [uriOf(other)]);
+  const ow = vscodeMock.commands.ran.find(r => r[0] === 'vscode.openWith');
+  assert.equal(ow[1].fsPath, other);
+  assert.equal(ow[2], 'modelViewer.preview');
+  const f = await open(other, ctx);
+  await f.send({ type: 'ready' });
+  await tick();
+  assert.equal(last(f, 'zovoReachRun').feature, 'section');
+  // no tries left: the modal comes from the click and its Pay by card is tagged ctx
+  await ctx.globalState.update('modelViewer.proTrial', { section: 3 });
+  state.infos.length = 0; state.modal = 'Pay by card (USD 19)';
+  const opened = [];
+  const oe = vscodeMock.env.openExternal; vscodeMock.env.openExternal = async u => { opened.push(String(u)); return true; };
+  try {
+    await vscodeMock.commands.fns['modelViewer.zovoPro.section'](uriOf(other), [uriOf(other)]);
+    assert.ok(state.infos.some(a => a[1] && a[1].modal && /Section view is part of Zovo Pro/.test(a[0])));
+    assert.equal(f.sent.filter(m => m.type === 'zovoReachRun').length, 1, 'no second run without a try');
+    assert.ok(opened.some(u => /client_reference_id=[^&]*_ctx(&|$)/.test(decodeURIComponent(u))), 'card link tagged ctx: ' + opened.join(' '));
+  } finally { vscodeMock.env.openExternal = oe; state.modal = undefined; }
+});
+
+test('reach1: the close message hides the row in every tab; a Pro owner never sees it', async () => {
+  const ctx = ctxOf(); ext.activate(ctx);
+  const a = await proTab(ctx); const b = await proTab(ctx);
+  await a.send({ type: 'zovoReach1Closed' });
+  assert.equal(last(a, 'zovoReach1').html, '');
+  assert.equal(last(b, 'zovoReach1').html, '');
+  const c = await open(model, ctx);
+  assert.ok(!/zovo-reach1-tool/.test(c.panel.webview.html), 'a new tab in this session has no row');
+  const ctx2 = ctxOf(); ext.activate(ctx2);
+  await ctx2.secrets.store('x', 'y');
+  const d = await open(model, ctx2);
+  assert.match(d.panel.webview.html, /zovo-reach1-tool/, 'a new window session shows it again');
 });

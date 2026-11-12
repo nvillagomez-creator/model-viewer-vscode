@@ -6,11 +6,19 @@ const { validateWebviewMessage, sizePlan, fmtSize, formatOf } = require('./core/
 const { createRatingPrompt } = require('./rate');
 const { registerSupport, commandUris, showLinks } = require('./support');
 const { createPro } = require('./pro');
+const { createReach, currentSurface, runAs } = require('./reach');
+const reachConfig = require('./reach-config');
 const { SAVE_KINDS, PRINT_DEFAULTS, cleanPrefs } = require('./core/protocol');
 
 const VIEW_TYPE = 'modelViewer.preview';
 let rating = { success() {}, failure() {} };
 let pro = null;
+// REACH1 (src/reach.js): the Pro row in the viewer toolbar and the "Zovo Pro:" Explorer entries. The Pro tools run in
+// the webview, so the commands below start them in an open tab (the active one, or the tab of the clicked file).
+let reach = null;
+const tabs = new Map(); // panel -> { uri, panel, runTool }
+const pendingRun = new Map(); // file uri -> { feature, surface }: run once that tab has loaded
+let lastTab = null;
 const PREFS_KEY = 'modelViewer.printPrefs';
 
 // Turntable presets (Zovo Pro). Frames turn 360 degrees in `seconds`.
@@ -45,7 +53,8 @@ class ModelEditorProvider {
     // The model folder (and the workspace folders) are readable, so .bin, .mtl and textures next to the model load.
     const roots = [dist, media, folder, ...((vscode.workspace.workspaceFolders || []).map(f => f.uri))];
     // Command links are limited to the two support commands and the settings page (footer "Hide" link).
-    panel.webview.options = { enableScripts: true, localResourceRoots: roots, enableCommandUris: commandUris('modelViewer') };
+    panel.webview.options = { enableScripts: true, localResourceRoots: roots, enableCommandUris: [...new Set([...commandUris('modelViewer'), ...(reach ? reach.commandIds() : [])])] };
+    const reachSub = reach ? reach.attach(panel.webview) : null;
     const name = path.posix.basename(uri.path);
     panel.webview.html = buildHtml({
       cspSource: panel.webview.cspSource,
@@ -53,6 +62,7 @@ class ModelEditorProvider {
       styleUri: panel.webview.asWebviewUri(vscode.Uri.joinPath(media, 'webview.css')).toString(),
       title: name,
       showSupportLinks: showLinks(vscode, 'modelViewer'),
+      head: reach ? (n) => reach.headHtml(n) : undefined,
     });
     let disposed = false;
     let counted = false; // one success per opened tab, for the rating prompt
@@ -60,7 +70,7 @@ class ModelEditorProvider {
     // Zovo Pro: features this tab may use without asking again (a free try covers one tab), and the running export.
     const granted = new Set();
     let job = null;
-    const postPro = () => post({ type: 'pro', ...(pro ? pro.view() : { shown: false, pro: false, features: {} }), granted: [...granted], prefs: cleanPrefs(ctx.globalState.get(PREFS_KEY) || PRINT_DEFAULTS) });
+    const postPro = () => { if (reach) reach.refresh(); return post({ type: 'pro', ...(pro ? pro.view() : { shown: false, pro: false, features: {} }), granted: [...granted], prefs: cleanPrefs(ctx.globalState.get(PREFS_KEY) || PRINT_DEFAULTS) }); };
     const turntable = async () => {
       if (job) { await post({ type: 'hint', text: 'A turntable export is already running.' }); return; }
       if (!(await pro.allow('turntable'))) { await postPro(); return; }
@@ -82,10 +92,22 @@ class ModelEditorProvider {
       job = j;
       await post({ type: 'turntable', job: j.id, format: t.format, width: t.width, height: t.height, frames: t.frames, seconds: t.seconds });
     };
+    // REACH1: a Pro tool started from the toolbar row, the palette or the Explorer. The host asks first (the modal
+    // carries the surface), then the webview runs print check or section view; turntable runs here as before.
+    const runTool = async (f) => {
+      if (!pro) return;
+      if (f === 'turntable') { await turntable(); return; }
+      if (granted.has(f) || await pro.allow(f)) await post({ type: 'zovoReachRun', feature: f });
+      await postPro();
+    };
+    const tab = { uri, panel, runTool };
+    tabs.set(panel, tab); lastTab = tab;
+    if (panel.onDidChangeViewState) panel.onDidChangeViewState(e => { if (e.webviewPanel.active) lastTab = tab; });
     const proSub = pro ? pro.onDidChange(() => postPro()) : null;
     const cfgSub = vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('modelViewer.showProFeatures')) postPro(); });
 
     panel.webview.onDidReceiveMessage(async raw => {
+      if (reach && reach.onMessage(raw)) return;
       const v = validateWebviewMessage(raw);
       if (!v.ok) return;
       const msg = v.msg;
@@ -99,6 +121,8 @@ class ModelEditorProvider {
             src: panel.webview.asWebviewUri(uri).toString(), background: s.background, upAxis: s.upAxis,
           });
           await postPro();
+          const p = pendingRun.get(uri.toString());
+          if (p) { pendingRun.delete(uri.toString()); runAs(p.surface, () => runTool(p.feature)).catch(() => {}); }
           return;
         }
         if (msg.type === 'proAsk') {
@@ -209,8 +233,24 @@ class ModelEditorProvider {
         await post({ type: 'error', message: e && e.message ? e.message : String(e), soft: !opening });
       }
     });
-    panel.onDidDispose(() => { disposed = true; job = null; if (proSub) proSub.dispose(); cfgSub.dispose(); });
+    panel.onDidDispose(() => { disposed = true; job = null; if (proSub) proSub.dispose(); cfgSub.dispose(); if (reachSub) reachSub.dispose(); tabs.delete(panel); if (lastTab === tab) lastTab = null; });
   }
+}
+
+const TOOL_TITLES = { print: 'Print check', section: 'Section view', turntable: 'Turntable export' };
+/** Runs a Pro tool: in the tab of the clicked file (opened first if needed), else in the active STL Viewer tab. */
+async function proTool(f, uri) {
+  const surface = currentSurface();
+  if (uri && uri.scheme) {
+    const open = [...tabs.values()].find(t => t.uri.toString() === uri.toString());
+    if (open) { if (open.panel.reveal) open.panel.reveal(); return open.runTool(f); }
+    pendingRun.set(uri.toString(), { feature: f, surface });
+    await vscode.commands.executeCommand('vscode.openWith', uri, VIEW_TYPE);
+    return undefined;
+  }
+  const t = [...tabs.values()].find(x => x.panel.active) || lastTab;
+  if (!t) { vscode.window.setStatusBarMessage(`STL Viewer: open a model first, then start ${TOOL_TITLES[f]}.`, 6000); return undefined; }
+  return t.runTool(f);
 }
 
 function activate(context) {
@@ -218,6 +258,9 @@ function activate(context) {
   registerSupport({ vscode, context, prefix: 'modelViewer', selfId: 'zovo.3d-model-viewer' });
   // Zovo Pro (print check, section view, turntable export). Reads local caches only: no network on start.
   pro = createPro({ vscode, context });
+  reach = createReach({ vscode, context, ...reachConfig, licensed: () => pro.isPro(), shown: () => pro.shown() });
+  reach.registerCtx();
+  context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('modelViewer.showProFeatures')) reach.refresh(); }));
   if (vscode.window.registerUriHandler) context.subscriptions.push(vscode.window.registerUriHandler({ handleUri: u => pro.handleUri(u) }));
   context.subscriptions.push(
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, new ModelEditorProvider(context), {
@@ -226,6 +269,9 @@ function activate(context) {
     }),
     vscode.commands.registerCommand('modelViewer.openWalkthrough', () =>
       vscode.commands.executeCommand('workbench.action.openWalkthrough', 'zovo.3d-model-viewer#modelViewer.start', false)),
+    vscode.commands.registerCommand('modelViewer.printCheck', reach.wrap(uri => proTool('print', uri))),
+    vscode.commands.registerCommand('modelViewer.sectionView', reach.wrap(uri => proTool('section', uri))),
+    vscode.commands.registerCommand('modelViewer.turntableExport', reach.wrap(uri => proTool('turntable', uri))),
     vscode.commands.registerCommand('modelViewer.openWith', async uri => {
       const target = uri || (vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.uri);
       if (target) await vscode.commands.executeCommand('vscode.openWith', target, VIEW_TYPE);

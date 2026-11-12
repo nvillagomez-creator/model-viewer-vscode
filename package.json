@@ -2,7 +2,7 @@
   "name": "3d-model-viewer",
   "displayName": "STL Viewer, OBJ Viewer, GLB & glTF Viewer",
   "description": "STL viewer, OBJ viewer, GLB viewer and glTF viewer for 3D models in VS Code. Also opens PLY and 3MF, with wireframe, glTF animations, a scene tree, model stats, point-to-point measuring and PNG screenshots, all offline.",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -110,6 +110,21 @@
         "category": "3D Model Viewer"
       },
       {
+        "command": "modelViewer.printCheck",
+        "title": "Print Check (Zovo Pro)",
+        "category": "3D Model Viewer"
+      },
+      {
+        "command": "modelViewer.sectionView",
+        "title": "Section View (Zovo Pro)",
+        "category": "3D Model Viewer"
+      },
+      {
+        "command": "modelViewer.turntableExport",
+        "title": "Turntable Export, GIF or PNG Frames (Zovo Pro)",
+        "category": "3D Model Viewer"
+      },
+      {
         "command": "modelViewer.getPro",
         "title": "Get Zovo Pro (USD 19 once, all 22 Zovo extensions)",
         "category": "Zovo Pro"
@@ -138,6 +153,18 @@
         "command": "modelViewer.payByCard",
         "title": "Pay for Zovo Pro by card (USD 19)",
         "category": "Zovo Pro"
+      },
+      {
+        "command": "modelViewer.zovoPro.print",
+        "title": "Zovo Pro: Print check"
+      },
+      {
+        "command": "modelViewer.zovoPro.section",
+        "title": "Zovo Pro: Section view"
+      },
+      {
+        "command": "modelViewer.zovoPro.turntable",
+        "title": "Zovo Pro: Turntable export"
       }
     ],
     "menus": {
@@ -146,6 +173,96 @@
           "command": "modelViewer.openWith",
           "when": "resourceExtname =~ /\\.(glb|gltf|stl|obj|ply|3mf)$/i",
           "group": "navigation@9"
+        },
+        {
+          "command": "modelViewer.zovoPro.print",
+          "when": "resourceExtname == .stl && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.print",
+          "when": "resourceExtname == .obj && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.print",
+          "when": "resourceExtname == .ply && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.print",
+          "when": "resourceExtname == .3mf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.print",
+          "when": "resourceExtname == .glb && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.print",
+          "when": "resourceExtname == .gltf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.section",
+          "when": "resourceExtname == .stl && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.section",
+          "when": "resourceExtname == .obj && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.section",
+          "when": "resourceExtname == .ply && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.section",
+          "when": "resourceExtname == .3mf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.section",
+          "when": "resourceExtname == .glb && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.section",
+          "when": "resourceExtname == .gltf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.turntable",
+          "when": "resourceExtname == .stl && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.turntable",
+          "when": "resourceExtname == .obj && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.turntable",
+          "when": "resourceExtname == .ply && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.turntable",
+          "when": "resourceExtname == .3mf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.turntable",
+          "when": "resourceExtname == .glb && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.turntable",
+          "when": "resourceExtname == .gltf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
         }
       ],
       "commandPalette": [
@@ -176,6 +293,30 @@
         {
           "command": "modelViewer.payByCard",
           "when": "(config.modelViewer.showProFeatures || modelViewer.proLicensed)"
+        },
+        {
+          "command": "modelViewer.printCheck",
+          "when": "activeCustomEditorId == modelViewer.preview && (config.modelViewer.showProFeatures || modelViewer.proLicensed)"
+        },
+        {
+          "command": "modelViewer.sectionView",
+          "when": "activeCustomEditorId == modelViewer.preview && (config.modelViewer.showProFeatures || modelViewer.proLicensed)"
+        },
+        {
+          "command": "modelViewer.turntableExport",
+          "when": "activeCustomEditorId == modelViewer.preview && (config.modelViewer.showProFeatures || modelViewer.proLicensed)"
+        },
+        {
+          "command": "modelViewer.zovoPro.print",
+          "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoPro.section",
+          "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoPro.turntable",
+          "when": "false"
         }
       ]
     },

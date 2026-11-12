@@ -12,6 +12,8 @@
 const TRIAL_USES = 3;
 const PRICE_LINE = 'Zovo Pro is USD 19 once and unlocks the Pro features in every Zovo viewer. Already bought the "$19 one time" tier on GitHub Sponsors? Choose Unlock with GitHub Sponsors: it asks GitHub one question and sends nothing else. No GitHub account? Send USD 19 to paypal.com/paypalme/najzzz/19 with "Zovo Pro" in the note, and you get a license key by email.';
 
+const { withSurface } = require('./reach');
+
 const firstSentence = (t) => (String(t).match(/^.*?\.(?=\s|$)/) || [String(t)])[0];
 
 function createProGate(o) {
@@ -37,7 +39,7 @@ function createProGate(o) {
     const ft = features[f];
     // EXEC19: structured panel text. The shared module writes the tries, the price, the other Pro tools, the count of
     // Zovo extensions and "Everything that is free today stays free." PRICE_LINE and freeLine stay for older callers.
-    return lic.requirePro(ft.title, { detail: firstSentence(ft.detail), triesUsed: used(f) >= TRIAL_USES ? TRIAL_USES : 0 });
+    return lic.requirePro(ft.title, withSurface({ detail: firstSentence(ft.detail), triesUsed: used(f) >= TRIAL_USES ? TRIAL_USES : 0 }));
   }
 
   /** May the feature start now? True with a license or a free try left (the try is not used yet). Else the modal. */

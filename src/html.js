@@ -8,7 +8,8 @@ function escapeAttr(s) {
 }
 
 /**
- * @param {{cspSource:string, scriptUri:string, styleUri:string, title:string, nonce?:string, showSupportLinks?:boolean}} p
+ * @param {{cspSource:string, scriptUri:string, styleUri:string, title:string, nonce?:string, showSupportLinks?:boolean, head?:function}} p
+ * head(nonce): the REACH1 Pro row style and script (src/reach.js), before the viewer script.
  * showSupportLinks false hides the small Sponsor and More free viewers line (setting modelViewer.showSupportLinks).
  */
 function buildHtml(p) {
@@ -29,6 +30,7 @@ function buildHtml(p) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="${escapeAttr(p.styleUri)}">
 ${footer ? `<style nonce="${n}">${FOOTER_CSS}</style>` : ''}
+${typeof p.head === 'function' ? p.head(n) : ''}
 <title>${escapeAttr(p.title)}</title>
 </head>
 <body>

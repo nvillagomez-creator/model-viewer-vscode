@@ -413,12 +413,20 @@ export function setupPro(c) {
 
   applyView(); // hidden until the host sends the Pro state
 
+  // REACH1: the host asked to start a tool (toolbar row, palette or Explorer) after its own check. Waits for the model.
+  let reachPending = null;
+  function reachRun(f) {
+    if (!c.model) { reachPending = f; return; }
+    if (f === 'print') { if (ui.side && ui.side.hidden && ui.panelBtn) ui.panelBtn.click(); print.start(); }
+    else if (f === 'section') { if (!section.on) section.open(); }
+  }
+
   return {
     sectionBar: section.bar,
     panel: print.el,
     busy: () => turn.busy,
     modelChanged,
-    loaded() { applyView(); },
+    loaded() { applyView(); if (reachPending) { const f = reachPending; reachPending = null; reachRun(f); } },
     onMessage(m) {
       if (m.type === 'pro') {
         view.shown = !!m.shown; view.pro = !!m.pro; view.features = m.features || {};
@@ -427,6 +435,7 @@ export function setupPro(c) {
         applyView();
         return true;
       }
+      if (m.type === 'zovoReachRun') { reachRun(m.feature); return true; }
       if (m.type === 'proGo') { const run = waiting[m.feature]; delete waiting[m.feature]; if (run) run(); return true; }
       if (m.type === 'turntable') { runTurntable(m); return true; }
       if (m.type === 'turntableAck') {
