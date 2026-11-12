@@ -111,7 +111,7 @@ Zovo Pro is USD 19 once, by card, on GitHub Sponsors (the ["$19 one time" tier](
 - "Pay by card (USD 19)" (the first button in the Pro panel, or the command "Zovo Pro: Pay for Zovo Pro by card (USD 19)") opens a card checkout in your browser; no GitHub account is needed. After you pay, the page shows your license key, which starts with `ZOVO1.`. Paste it with "Zovo Pro: Enter Zovo Pro license key".
 - The footer link "Zovo Pro, USD 19", "Get Zovo Pro" in the panel and the command "Zovo Pro: Get Zovo Pro" open one short list: Pay by card (no account) first, then GitHub Sponsors, PayPal and Enter a key. VS Code asks once before it opens the checkout page; choose Open.
 - "GitHub Sponsors" in that list (or "Get Zovo Pro with GitHub Sponsors" in the Pro panel) opens the Zovo Pro tier on GitHub Sponsors in your browser.
-- Then run "Zovo Pro: I already paid: unlock with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? If you bought it before, or you have a monthly sponsorship of USD 10 or more that is still running, this is all you need. The "$15 one time" and "$5 a month" tiers on the same page are for Obsidian plugins and do not include Zovo Pro.
+- Then run "Zovo Pro: I already paid: unlock with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? If you bought it before, this is all you need. The Obsidian plugin tiers on the same page do not include Zovo Pro.
 - No GitHub account? Send USD 19 to [paypal.com/paypalme/najzzz/19](https://www.paypal.com/paypalme/najzzz/19) with "Zovo Pro" in the note, and you get a license key by email within a day.
 - If you got a license key (it starts with ZOVO1.), paste it with "Zovo Pro: Enter Zovo Pro license key". Turn Pro on once: the other Zovo extensions on the same computer read it from `~/.zovo/pro.json` (readable only by you; the key, or your GitHub login and tier, never a token) and are Pro too, with no second sign-in or paste. The key is checked on your computer and kept in VS Code's secret storage.
 - "Zovo Pro: Remove Zovo Pro from this editor" removes it.
@@ -144,7 +144,7 @@ Zovo extensions have no ads and no tracking. They are made by [theluckystrike](h
 
 ### Need your format supported?
 
-Open a [format request](https://github.com/theluckystrike/model-viewer-vscode/issues/new?template=format-request.yml) with a sample file, and I reply there whether it can be done. For USD 299 once, through [this GitHub Sponsors tier](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=679995), I add your file format or a missing feature to this extension, with tests, within 7 days.
+Open a [format request](https://github.com/theluckystrike/model-viewer-vscode/issues/new?template=format-request.yml) with a sample file, and I reply there whether it can be done.
 
 ## More tools by Zovo
 

@@ -5,6 +5,7 @@
 - The viewer toolbar now has a small Zovo Pro row: Print check, Section view and Turntable export, each with the free tries left on this computer (3 per tool), and Get Zovo Pro. The × button hides it until you restart VS Code. It is not shown when you have Zovo Pro or when the Pro tools setting is off.
 - Right-click an STL, OBJ, PLY, 3MF, GLB or glTF file in the Explorer to run a Pro tool directly: the entries start with "Zovo Pro:".
 - Print Check, Section View and Turntable Export are also in the Command Palette while a model is open.
+- The README and the GitHub Sponsors reply name only the Zovo Pro prices (USD 19, team USD 59).
 - Nothing else changed: everything free stays free, and nothing opens or pops up when you open a file.
 
 ## 0.2.4 (2026-11-11)
