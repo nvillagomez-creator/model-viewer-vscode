@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.6 (2026-11-13)
+
+- The title bar "..." menu of the 3D Model Viewer tab now lists the Pro tools: "Zovo Pro: Print check", "Zovo Pro: Section view" and "Zovo Pro: Turntable export". They run on the open file and use the same free tries (3 per tool). They are hidden when the Show Pro Features setting is off.
+- While a file is open in 3D Model Viewer, the status bar shows a small "Pro tools" item. Click it to pick a Pro tool for that file (with the tries left) or Get Zovo Pro. It is not shown for other editors, when you have Zovo Pro, when the Show Pro Features setting is off, or after you close the Pro row in the viewer toolbar. You can also hide it from the status bar's right-click menu.
+- The README now starts with what the extension does, a screenshot, what is free and the Zovo Pro line.
+- Nothing else changed: everything free stays free, and nothing opens or pops up when you open a file.
+
 ## 0.2.5 (2026-11-12)
 
 - The viewer toolbar now has a small Zovo Pro row: Print check, Section view and Turntable export, each with the free tries left on this computer (3 per tool), and Get Zovo Pro. The × button hides it until you restart VS Code. It is not shown when you have Zovo Pro or when the Pro tools setting is off.
