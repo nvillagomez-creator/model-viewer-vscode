@@ -9,7 +9,7 @@
 // - No network, except what the user starts: the GitHub Sponsors unlock, or a page opened in the browser.
 // - <prefix>.showProFeatures = false hides the Pro buttons and commands, unless a license is active.
 
-const TRIAL_USES = 3;
+const TRIAL_USES = 1; // TRIES3 (15 Nov): 1 free try per Pro tool (was 3). A user with 1 or more tries used sees the Pro panel next.
 const PRICE_LINE = 'Zovo Pro is USD 19 once and unlocks the Pro features in every Zovo viewer. Already bought the "$19 one time" tier on GitHub Sponsors? Choose Unlock with GitHub Sponsors: it asks GitHub one question and sends nothing else. No GitHub account? Send USD 19 to paypal.com/paypalme/najzzz/19 with "Zovo Pro" in the note, and you get a license key by email.';
 
 const { withSurface } = require('./reach');
@@ -39,7 +39,9 @@ function createProGate(o) {
     const ft = features[f];
     // EXEC19: structured panel text. The shared module writes the tries, the price, the other Pro tools, the count of
     // Zovo extensions and "Everything that is free today stays free." PRICE_LINE and freeLine stay for older callers.
-    return lic.requirePro(ft.title, withSurface({ detail: firstSentence(ft.detail), triesUsed: used(f) >= TRIAL_USES ? TRIAL_USES : 0 }));
+    // TRIES3: the used count (old counts of 2 or 3 read as used up) and toolId, so the panel lists the other Pro tools
+    // with "N of 1 free try used".
+    return lic.requirePro(ft.title, withSurface({ detail: firstSentence(ft.detail), triesUsed: used(f) >= TRIAL_USES ? used(f) : 0, toolId: f }));
   }
 
   /** May the feature start now? True with a license or a free try left (the try is not used yet). Else the modal. */
@@ -57,7 +59,7 @@ function createProGate(o) {
     m[f] = used(f) + 1;
     await context.globalState.update(trialKey, m);
     const n = left(f);
-    vscode.window.setStatusBarMessage(`${product}: free try of ${features[f].title.toLowerCase()} used, ${n} left on this computer.`, 6000);
+    vscode.window.setStatusBarMessage(n > 0 ? `${product}: free try of ${features[f].title.toLowerCase()} used, ${n} left on this computer.` : `${product}: you used the free try of ${features[f].title.toLowerCase()} on this computer.`, 6000);
     return n;
   }
 

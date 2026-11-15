@@ -1,6 +1,6 @@
 'use strict';
 // REACH1 glue for this listing (lane REACHB, module 2026-11-12.reach1 in src/license/reach1.js, copied by apply.sh).
-// 1. A quiet Pro row inside the viewer's own toolbar: one small link per Pro tool with "3 free tries" / "N tries left"
+// 1. A quiet Pro row inside the viewer's own toolbar: one small link per Pro tool with "1 free try" / "0 tries left"
 //    (read from the same tries store as src/pro.js), then "Get Zovo Pro" and a close button. Never a popup, toast or
 //    modal; it sits in the toolbar's normal layout, never over the file. Hidden when the user owns Pro, when the
 //    listing's "show Pro tools" setting is off, and for the rest of the window session after a click on its close button.
@@ -81,7 +81,7 @@ function bootScript(slot, html) {
 
 /**
  * o: { vscode, context, prefix, triesKey, tools: [{ id, title, command, folder? }], slot (CSS selector of the toolbar),
- *      licensed(): bool, shown(): bool (the listing's own "show Pro tools" setting), maximum? (tries, default 3) }
+ *      licensed(): bool, shown(): bool (the listing's own "show Pro tools" setting), maximum? (tries, default 1 since TRIES3) }
  */
 function createReach(o) {
   const { vscode, context, prefix, triesKey, slot } = o;

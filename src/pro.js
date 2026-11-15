@@ -1,6 +1,6 @@
 'use strict';
 // STL Viewer Pro features (lane PRO4) on the shared Zovo license module (src/license, copied unchanged from
-// factory/sprint/license) and the gate in src/pro-gate.js: 3 free tries per feature, no prompt on open, no network
+// factory/sprint/license) and the gate in src/pro-gate.js: 1 free try per feature (TRIES3, 15 Nov; was 3), no prompt on open, no network
 // except what the user starts. Everything that was free in 0.1.x stays free.
 const { createLicense } = require('./license');
 const { createProGate } = require('./pro-gate');

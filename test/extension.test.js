@@ -62,7 +62,7 @@ test('activate registers the custom editor and the commands; manifest matches', 
   ext.activate(ctxOf());
   assert.equal(vscodeMock.window.registered[0][0], 'modelViewer.preview');
   assert.equal(vscodeMock.window.registered[0][2].supportsMultipleEditorsPerDocument, true);
-  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.printCheck', 'modelViewer.removeLicense', 'modelViewer.sectionView', 'modelViewer.supportDeveloper', 'modelViewer.turntableExport', 'modelViewer.unlockWithSponsors', 'modelViewer.zovoPro.print', 'modelViewer.zovoPro.section', 'modelViewer.zovoPro.turntable', 'modelViewer.zovoStatus', 'modelViewer.zovoTitle.print', 'modelViewer.zovoTitle.section', 'modelViewer.zovoTitle.turntable']); // CYCLE2B: + title bar, status bar
+  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterKey', 'modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.printCheck', 'modelViewer.removeLicense', 'modelViewer.sectionView', 'modelViewer.supportDeveloper', 'modelViewer.turntableExport', 'modelViewer.unlockWithSponsors', 'modelViewer.zovoPro.print', 'modelViewer.zovoPro.section', 'modelViewer.zovoPro.turntable', 'modelViewer.zovoStatus', 'modelViewer.zovoTitle.print', 'modelViewer.zovoTitle.section', 'modelViewer.zovoTitle.turntable']); // CYCLE2B: + title bar, status bar
   const pkg = require('../package.json');
   assert.equal(pkg.contributes.customEditors[0].viewType, ext.VIEW_TYPE);
   assert.deepEqual(pkg.contributes.customEditors[0].selector.map(s => s.filenamePattern), ['*.glb', '*.gltf', '*.stl', '*.obj', '*.ply', '*.3mf']);
@@ -203,7 +203,7 @@ async function proTab(ctx) {
 }
 const last = (f, type) => f.sent.filter(m => m.type === type).at(-1);
 
-test('pro: ready sends the Pro state after init, with 3 free tries per tool and no prompt', async () => {
+test('pro: ready sends the Pro state after init, with 1 free try per tool and no prompt', async () => {
   const ctx = ctxOf(); ext.activate(ctx);
   state.infos.length = 0;
   const f = await proTab(ctx);
@@ -212,21 +212,21 @@ test('pro: ready sends the Pro state after init, with 3 free tries per tool and 
   assert.equal(p.shown, true);
   assert.equal(p.pro, false);
   assert.deepEqual(Object.keys(p.features), ['print', 'section', 'turntable']);
-  assert.equal(p.features.print.label, 'Pro, 3 free tries');
+  assert.equal(p.features.print.label, 'Pro, 1 free try');
   assert.equal(p.prefs.material, 'PLA');
   assert.equal(state.infos.length, 0, 'nothing shows on open');
 });
 
-test('pro: print check uses one try per tab; after 3 tabs the click shows one modal and no go', async () => {
+test('pro: print check uses one try per tab; after 1 tab the click shows one modal and no go', async () => {
   const ctx = ctxOf(); ext.activate(ctx);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 1; i++) {
     const f = await proTab(ctx);
     await f.send({ type: 'proAsk', feature: 'print' });
     assert.equal(last(f, 'proGo').feature, 'print');
     await f.send({ type: 'proUsed', feature: 'print' });
     await f.send({ type: 'proUsed', feature: 'print' }); // a second run in the same tab is free
     assert.equal(ctx.globalState.data.get('modelViewer.proTrial').print, i + 1);
-    assert.match(state.status.at(-1), new RegExp(`${2 - i} left on this computer`));
+    assert.match(state.status.at(-1), /you used the free try of print check on this computer/);
     await f.send({ type: 'proAsk', feature: 'print' });
     assert.equal(f.sent.filter(m => m.type === 'proGo').length, 2, 'the tab keeps the feature');
   }
@@ -237,12 +237,13 @@ test('pro: print check uses one try per tab; after 3 tabs the click shows one mo
   assert.equal(g.sent.filter(m => m.type === 'proGo').length, 0);
   const modal = state.infos.find(a => a[1] && a[1].modal);
   assert.match(modal[0], /Print check is part of Zovo Pro/);
-  assert.match(modal[1].detail, /used the 3 free tries/);
+  assert.match(modal[1].detail, /You used the free try of Print check on this computer\./);
   assert.match(modal[1].detail, /USD 19 once/);
   assert.match(modal[1].detail, /stays free/);
   // CARDROLL2 card1: [Pay by card (USD 19)] [Get Zovo Pro with GitHub Sponsors] [Pay with PayPal] [Enter a key] (card_buy_url set)
-  assert.deepEqual(modal.slice(2), ['Pay by card (USD 19)', 'Get Zovo Pro with GitHub Sponsors', 'Pay with PayPal', 'Enter a key']);
-  assert.match(modal[1].detail, /Section view and Turntable export here/);
+  assert.deepEqual(modal.slice(2), ['Pay by card (USD 19)', 'Get Zovo Pro with GitHub Sponsors', 'Pay with PayPal', 'Enter a key', 'Not now (tell us why)']); // offer module: Not now last
+  assert.match(modal[1].detail, /Section view: 0 of 1 free try used/); // TRIES3: toolId, the other tools with their tries
+  assert.match(modal[1].detail, /Turntable export: 0 of 1 free try used/);
   // the other tools still have their own tries
   await g.send({ type: 'proAsk', feature: 'section' });
   assert.equal(last(g, 'proGo').feature, 'section');
@@ -291,7 +292,14 @@ test('pro: turntable GIF goes to the picked file and uses a try only when saved'
   assert.deepEqual([...fs.readFileSync(path.join(tmp, 'turn.gif'))], [...GIF]);
   assert.equal(ctx.globalState.data.get('modelViewer.proTrial').turntable, 1);
   assert.match(last(f, 'hint').text, /Turntable saved: .*turn\.gif/);
-  // a .png name for a GIF is refused
+  // the free try is used: the next click shows the modal and starts no export
+  state.infos.length = 0; state.modal = undefined;
+  const jobs = f.sent.filter(m => m.type === 'turntable').length;
+  await f.send({ type: 'proAsk', feature: 'turntable' });
+  assert.ok(state.infos.some(a => a[1] && a[1].modal && /Turntable export is part of Zovo Pro/.test(a[0])));
+  assert.equal(f.sent.filter(m => m.type === 'turntable').length, jobs);
+  // a .png name for a GIF is refused (with a free try left)
+  await ctx.globalState.update('modelViewer.proTrial', {});
   state.saveTarget = uriOf(path.join(tmp, 'turn.png'));
   await f.send({ type: 'proAsk', feature: 'turntable' });
   assert.equal(last(f, 'error').soft, true);
@@ -353,7 +361,7 @@ test('reach1: the toolbar link starts print check in the active tab; the row sho
   f.panel.active = true;
   const html = f.panel.webview.html.replace(/\\u003c/g, '<').replace(/\\"/g, '"'); // the row sits as a JSON string in the boot script
   assert.match(html, /zovo-reach1/);
-  assert.match(html, /Print check <small>3 free tries<\/small>/);
+  assert.match(html, /Print check <small>1 free try<\/small>/);
   assert.ok(html.includes('command:modelViewer.printCheck?' + encodeURIComponent(JSON.stringify([{ surface: 'toolbar' }]))));
   await vscodeMock.commands.fns['modelViewer.printCheck']({ surface: 'toolbar' });
   assert.equal(last(f, 'zovoReachRun').feature, 'print');
@@ -361,7 +369,7 @@ test('reach1: the toolbar link starts print check in the active tab; the row sho
   await f.send({ type: 'proAsk', feature: 'print' });
   await f.send({ type: 'proUsed', feature: 'print' });
   assert.equal(ctx.globalState.data.get('modelViewer.proTrial').print, 1);
-  assert.match(last(f, 'zovoReach1').html, /Print check <small>2 tries left<\/small>/);
+  assert.match(last(f, 'zovoReach1').html, /Print check <small>0 tries left<\/small>/);
   f.panel.active = false;
 });
 
@@ -386,7 +394,7 @@ test('reach1: the Explorer entry opens the file and starts the tool when the tab
     await vscodeMock.commands.fns['modelViewer.zovoPro.section'](uriOf(other), [uriOf(other)]);
     assert.ok(state.infos.some(a => a[1] && a[1].modal && /Section view is part of Zovo Pro/.test(a[0])));
     assert.equal(f.sent.filter(m => m.type === 'zovoReachRun').length, 1, 'no second run without a try');
-    assert.ok(opened.some(u => /client_reference_id=[^&]*_ctx(&|$)/.test(decodeURIComponent(u))), 'card link tagged ctx: ' + opened.join(' '));
+    assert.ok(opened.some(u => /client_reference_id=[^&]*_ctx_3d(&|$)/.test(decodeURIComponent(u))), 'card link tagged ctx and the listing: ' + opened.join(' '));
   } finally { vscodeMock.env.openExternal = oe; state.modal = undefined; }
 });
 

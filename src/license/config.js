@@ -8,5 +8,26 @@ module.exports = {
   "gumroad_pro_url": "",
   "gumroad_team": "",
   "pro_extensions": 22,
-  "card_buy_url": "https://license.zovo.one/buy/zovo-pro"
+  "card_buy_url": "https://license.zovo.one/buy/zovo-pro",
+  "listing": "3d",
+  "pro_info": {
+    "triesKey": "modelViewer.proTrial",
+    "tools": [
+      {
+        "id": "print",
+        "title": "Print check",
+        "line": "Checks a part before you slice it: volume, surface area and size, whether it is watertight, with open, non-manifold and flipped edges marked on the model."
+      },
+      {
+        "id": "section",
+        "title": "Section view",
+        "line": "Cuts the model with a plane along X, Y or Z that you move with a slider and shows the inside in colour, with the area and perimeter of the cut."
+      },
+      {
+        "id": "turntable",
+        "title": "Turntable export",
+        "line": "Saves a 360 degree turn of the model as an animated GIF for a README, a pull request or a shop page, or as numbered PNG frames, with the view, lights and background you set."
+      }
+    ]
+  }
 };

@@ -30,16 +30,16 @@ function make(over = {}) {
 }
 const ids = cfg.tools.map((t) => t.id);
 
-test('row: one link per Pro tool with "3 free tries" or "N tries left" from the tries store, then Get Zovo Pro', () => {
+test('row: one link per Pro tool with "1 free try" or "0 tries left" from the tries store, then Get Zovo Pro', () => {
   assert.ok(cfg.tools.length > 0);
   const used = { [ids[0]]: 1 };
-  if (ids[1]) used[ids[1]] = 3;
+  if (ids[1]) used[ids[1]] = 3; // a count from the old 3-try limit reads as used up
   const { r } = make({ store: { [cfg.triesKey]: used } });
   const html = r.rowHtml();
   assert.equal((html.match(/class="zovo-reach1-tool"/g) || []).length, cfg.tools.length);
-  assert.match(html, /2 tries left/);
-  if (ids[1]) assert.match(html, /0 tries left/);
-  if (ids[2]) assert.match(html, /3 free tries/);
+  assert.ok(!/[23] (free )?tries/.test(html), 'no old 3-try numbers');
+  assert.equal((html.match(/<small>0 tries left<\/small>/g) || []).length, ids[1] ? 2 : 1);
+  if (ids[2]) assert.match(html, /1 free try</);
   assert.match(html, new RegExp(`command:${cfg.prefix.replace('.', '\\.')}\\.getPro\\?`));
   assert.match(html, />Get Zovo Pro</);
   for (const t of cfg.tools) assert.ok(html.includes(`command:${t.command}?${encodeURIComponent(JSON.stringify([{ surface: 'toolbar' }]))}`), t.command);
@@ -199,7 +199,7 @@ if (st.status) {
     assert.equal(s.item.shown, true);
     assert.equal(s.item.command, `${cfg.prefix}.zovoStatus`);
     assert.match(s.item.text, /Pro tools/);
-    for (const t of cfg.tools) assert.ok(s.item.tooltip.includes(`${t.title}: 3 free tries`), t.id);
+    for (const t of cfg.tools) assert.ok(s.item.tooltip.includes(`${t.title}: 1 free try`), t.id);
     win.active = { viewType: 'other.viewer', uri: ours().uri }; for (const f of win.listeners) f();
     assert.equal(s.item.shown, false);
     win.active = { uri: ours().uri }; for (const f of win.listeners) f();
@@ -222,7 +222,7 @@ if (st.status) {
   test('cycle2b status: the pick runs a tool on the viewer file tagged status, or Get Zovo Pro tagged status', async () => {
     const win = fakeWindow(ours());
     const { r, vscode, store } = withWin(win);
-    store.set(cfg.triesKey, { [ids[0]]: 2 });
+    store.set(cfg.triesKey, { [ids[0]]: 1 });
     r.registerStatus(st.status);
     let seen = null;
     const t = cfg.tools[0];
@@ -230,7 +230,7 @@ if (st.status) {
     win.answer = (list) => list[0];
     await vscode.cmds.get(`${cfg.prefix}.zovoStatus`)();
     const pick = win.picks.pop();
-    assert.equal(pick.list[0].description, '1 try left');
+    assert.equal(pick.list[0].description, '0 tries left');
     assert.equal(pick.list[pick.list.length - 1].label, 'Get Zovo Pro');
     assert.equal(seen.surface, 'status');
     assert.equal(vscode.ran.filter((c) => c.id === t.command).pop().args[0].path, t.folder ? '/w' : '/w/a.bin');

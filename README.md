@@ -8,7 +8,7 @@ Click a .stl, .obj, .glb, .gltf, .ply or .3mf file to turn it, measure it and pl
 - Click two points to measure, and turn on wireframe, normals or the bounding box.
 - No network calls. It reads .bin, .mtl and texture files next to the model.
 
-Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds a print check (volume, weight, filament and cost, and a watertight check), a section view and a turntable GIF export, with 3 free tries each. Pay by card, no account needed ([what is free and what is Pro](#pro-tools-for-3d-printing-and-sharing)).
+Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds a print check (volume, weight, filament and cost, and a watertight check), a section view and a turntable GIF export, with 1 free try each. Pay by card, no account needed ([what is free and what is Pro](#pro-tools-for-3d-printing-and-sharing)).
 
 ## More about it
 
@@ -23,7 +23,7 @@ Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on yo
 - You see what is in the file. The panel counts vertices, triangles, materials and textures, gives the size in model units, and lists every node with a checkbox to hide it.
 - You can check a part before you print or ship it. Click two points to get the distance with its X, Y and Z parts, and switch on wireframe, vertex normals or the bounding box.
 - It stays local and light. The viewer draws with three.js inside VS Code, makes no network calls, and reads `.bin` buffers, `.mtl` files and textures from the folder next to the model.
-- Pro, if you want it: a print check (volume, weight, filament and cost, and a watertight check with the bad edges marked), a section view that cuts the model and measures the cut, and a turntable GIF export. Each Pro tool has 3 free tries. Zovo Pro is USD 19 once for every Zovo viewer.
+- Pro, if you want it: a print check (volume, weight, filament and cost, and a watertight check with the bad edges marked), a section view that cuts the model and measures the cut, and a turntable GIF export. Each Pro tool has 1 free try. Zovo Pro is USD 19 once for every Zovo viewer.
 
 ## Quick start
 
@@ -92,7 +92,7 @@ PLY files without faces open as point clouds, with their colours.
 
 ## Pro tools for 3D printing and sharing
 
-Everything above is free and stays free. Three tools for people who print or ship models are part of Zovo Pro. Each one has 3 free tries on your computer, so you can see what it does on your own files first.
+Everything above is free and stays free. Three tools for people who print or ship models are part of Zovo Pro. Each one has 1 free try on your computer, so you can see what it does on your own files first.
 
 ![The gear STL in STL Viewer with the Print check panel: 81.53 by 81.53 by 22.80 mm, 63.08 cm³, 180.7 cm², watertight yes, 2 separate shells, and for PLA at 15 percent infill a weight of 27.0 g (solid 78.2 g), the filament length and the cost](https://github.com/theluckystrike/model-viewer-vscode/raw/9db879ca704bffea8a0fdf2e83c333a13ff5a774/images/print-check.png)
 
@@ -124,7 +124,7 @@ Zovo Pro is USD 19 once, by card, on GitHub Sponsors (the ["$19 one time" tier](
 - If you got a license key (it starts with ZOVO1.), paste it with "Zovo Pro: Enter Zovo Pro license key". Turn Pro on once: the other Zovo extensions on the same computer read it from `~/.zovo/pro.json` (readable only by you; the key, or your GitHub login and tier, never a token) and are Pro too, with no second sign-in or paste. The key is checked on your computer and kept in VS Code's secret storage.
 - "Zovo Pro: Remove Zovo Pro from this editor" removes it.
 
-Nothing about Pro shows up on its own: there is no popup when a file opens, no counter and no reminder. A Pro tool explains itself only when you click it after its free tries. `modelViewer.showProFeatures: false` hides the Pro tools.
+Nothing about Pro shows up on its own: there is no popup when a file opens, no counter and no reminder. A Pro tool explains itself only when you click it after its free try. `modelViewer.showProFeatures: false` hides the Pro tools.
 
 ## Privacy and safety
 

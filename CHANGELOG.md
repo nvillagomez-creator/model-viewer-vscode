@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.8 (2026-11-15)
+
+- Pro tools now have 1 free try each (before: 3). Each Pro tool still runs fully once on this computer. The next use opens the Zovo Pro window, and only after you click the tool. A try of the print check or the section view still covers the tab it ran in.
+- If you already used a Pro tool once or more, its next use opens that window. A key or Zovo Pro you already have keeps working.
+- The Pro tools row, the Pro buttons, the status bar, the Zovo Pro tab and the Pro window now count 1 free try ("1 free try", "0 of 1 free try used").
+- "Get Zovo Pro" now opens a Zovo Pro tab first. It shows the price (USD 19 once, for every Zovo extension, for life), the Pro tools of STL Viewer with the free try left for each, how the key reaches you, and a "Pay by card" button. The Pro window of a used tool adds "Not now (tell us why)".
+- After paying by card, "Open in VS Code" on the license page turns Zovo Pro on here in one click, with one message. VS Code asks first whether STL Viewer may open the link. "Copy key" and the new command "Zovo Pro: Enter a key" work too.
+- Prices and free features are unchanged. Nothing new shows on open.
+
 ## 0.2.6 (2026-11-13)
 
 - The title bar "..." menu of the 3D Model Viewer tab now lists the Pro tools: "Zovo Pro: Print check", "Zovo Pro: Section view" and "Zovo Pro: Turntable export". They run on the open file and use the same free tries (3 per tool). They are hidden when the Show Pro Features setting is off.
