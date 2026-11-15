@@ -61,12 +61,16 @@ const pro = setupPro({
   get name() { return init ? init.name : 'model'; }, get upAxis() { return ui.up.value; },
   setHint: t => setHint(t), invalidate: () => invalidate(), resize: () => resize(), eachMaterial: fn => eachMaterial(fn),
   isPlaying: () => !!(action && state.playing), setPlaying: on => setPlaying(on),
+  // PROVAL4 (overlay model): load model B with the viewer's own loaders, the box of the visible model, fit a box
+  parseModel: (bytes, f, name, files) => parseAs(bytes, f, name, 'zovo-overlay:', files),
+  visibleBox: o => visibleBox(o), fitBox: b => fitView(scene, b), get sceneUnit() { return unit; },
+  get initUp() { return init ? init.upAxis : 'auto'; }, showPanel: () => { if (ui.side.hidden) ui.panelBtn.click(); },
 });
 ui.toolbar = h('div', { class: 'toolbar', role: 'toolbar' },
   ui.fit, h('span', { class: 'sep' }),
   toggle('Grid', 'Ground grid (G)', 'grid'), toggle('Axes', 'Model axes: X red, Y green, Z blue (A)', 'axes'),
   toggle('Wireframe', 'Wireframe (W)', 'wireframe'), toggle('Normals', 'Vertex normals (N)', 'normals'), toggle('Bounds', 'Bounding box (B)', 'bounds'),
-  h('span', { class: 'sep' }), ui.shading, ui.bg, ui.up, h('span', { class: 'sep' }), ui.measure, ui.shot, ui.sectionBtn, ui.turnBtn, h('span', { class: 'grow' }), ui.panelBtn);
+  h('span', { class: 'sep' }), ui.shading, ui.bg, ui.up, h('span', { class: 'sep' }), ui.measure, ui.shot, ui.sectionBtn, ui.turnBtn, ui.overlayBtn, h('span', { class: 'grow' }), ui.panelBtn);
 
 ui.clip = h('select', { 'aria-label': 'Animation clip', title: 'Animation clip' });
 ui.play = btn('Pause', 'Play or pause the animation (Space)', () => setPlaying(!state.playing));
@@ -83,10 +87,11 @@ ui.tree = h('div', { class: 'tree', role: 'tree', 'aria-label': 'Scene tree' });
 ui.copy = h('button', { type: 'button', class: 'link', title: 'Copy the stats as tab-separated text', text: 'Copy', onclick: () => copyStats() });
 ui.side = h('aside', { class: 'side' },
   h('section', {}, h('h2', {}, 'Model ', ui.copy), ui.stats),
+  pro.assetPanel,
   pro.panel,
   h('section', {}, h('h2', { text: 'Scene' }), ui.tree));
 ui.status = h('div', { class: 'status' }, ui.hint = h('span', { class: 'hint' }), h('span', { class: 'grow' }), ui.timing = h('span', { class: 'timing' }));
-app.append(ui.toolbar, ui.anim, pro.sectionBar, h('div', { class: 'main' }, ui.stage, ui.side), ui.status);
+app.append(ui.toolbar, ui.anim, pro.sectionBar, pro.overlayBar, h('div', { class: 'main' }, ui.stage, ui.side), ui.status);
 // The Sponsor and More free viewers line from the host HTML (absent when modelViewer.showSupportLinks is off).
 const supportLine = document.getElementById('zovo-support');
 if (supportLine) { supportLine.classList.remove('zovo-support-fixed'); ui.status.append(supportLine); }
@@ -274,20 +279,48 @@ function friendlyGltfError(e, bytes) {
   return 'The glTF file could not be read: ' + msg;
 }
 
-async function parse(bytes, src) {
-  const base = baseOf(src);
+async function parse(bytes, src) { return parseAs(bytes, fmt, init.name, baseOf(src)); }
+/**
+ * Builds a three.js object from the bytes of a model file. PROVAL4: also used for the overlay model (B), which comes
+ * from the extension host with the files it points to (`files`: name as written in the model -> bytes); those are
+ * served as blob: URLs and nothing else is fetched.
+ */
+async function parseAs(bytes, fmt, name, base, files) {
   const notes = [];
   const sn = P.sniff(bytes, fmt === 'gltf' ? 'gltf' : fmt);
   if (!sn.ok) throw new Error(sn.reason);
   if (sn.warning) notes.push(sn.warning);
+  const blobs = [];
+  const manager = new THREE.LoadingManager();
+  manager.onError = url => notes.push(`Could not load ${decodeURIComponent(String(url).split('/').pop().slice(0, 120))}.`);
+  if (files) {
+    manager.setURLModifier(url => {
+      if (/^(data|blob):/.test(url)) return url;
+      const key = url.startsWith(base) ? url.slice(base.length) : url;
+      let k2 = key; try { k2 = decodeURIComponent(key); } catch { /* as written */ }
+      const d = files[key] || files[k2];
+      if (!d) return 'data:application/octet-stream;base64,'; // not next to the model: nothing is fetched
+      const u = URL.createObjectURL(new Blob([d]));
+      blobs.push(u);
+      return u;
+    });
+  }
+  const fetchText = async lib => {
+    if (files) { const d = files[lib]; if (!d) throw new Error('missing'); return new TextDecoder().decode(d); }
+    const r = await fetch(base + lib.split('/').map(encodeURIComponent).join('/'));
+    if (!r.ok) throw new Error();
+    return r.text();
+  };
+  try { return await parseWith(bytes, fmt, name, base, notes, manager, fetchText); }
+  finally { if (blobs.length) setTimeout(() => blobs.forEach(u => URL.revokeObjectURL(u)), 60000); }
+}
+async function parseWith(bytes, fmt, name, base, notes, manager, fetchText) {
   if (fmt === 'glb' || fmt === 'gltf') {
-    const manager = new THREE.LoadingManager();
-    manager.onError = url => notes.push(`Could not load ${decodeURIComponent(url.split('/').pop().slice(0, 120))}.`);
     const loader = new GLTFLoader(manager);
     try {
       const g = await loader.parseAsync(buf(bytes), base);
       const object = g.scene || g.scenes[0];
-      if (!object.name) object.name = init.name;
+      if (!object.name) object.name = name;
       return { object, animations: g.animations || [], notes };
     } catch (e) { throw new Error(friendlyGltfError(e, bytes)); }
   }
@@ -298,7 +331,7 @@ async function parse(bytes, src) {
     if (nrm && !nrm.array.some(v => v !== 0)) { geo.computeVertexNormals(); notes.push('The file has no facet normals, so they were computed.'); }
     geo.userData.faceted = true;
     const mesh = new THREE.Mesh(geo, defaultMaterial(geo));
-    mesh.name = init.name;
+    mesh.name = name;
     return { object: mesh, animations: [], notes };
   }
   if (fmt === 'ply') {
@@ -312,7 +345,7 @@ async function parse(bytes, src) {
       const r = geo.boundingSphere ? geo.boundingSphere.radius : 1;
       obj = new THREE.Points(geo, new THREE.PointsMaterial({ size: Math.max(r / 300, 1e-6), sizeAttenuation: true, vertexColors: !!geo.attributes.color, color: geo.attributes.color ? 0xffffff : 0x7fb3ff }));
     }
-    obj.name = init.name;
+    obj.name = name;
     return { object: obj, animations: [], notes };
   }
   if (fmt === 'obj') {
@@ -321,9 +354,7 @@ async function parse(bytes, src) {
     const libs = P.mtlLibs(text.slice(0, 2e6));
     for (const lib of libs.slice(0, 1)) {
       try {
-        const r = await fetch(base + lib.split('/').map(encodeURIComponent).join('/'));
-        if (!r.ok) throw new Error();
-        const mtl = new MTLLoader().setResourcePath(base).parse(await r.text(), base);
+        const mtl = new MTLLoader(manager).setResourcePath(base).parse(await fetchText(lib), base);
         mtl.side = THREE.DoubleSide;
         mtl.preload();
         loader.setMaterials(mtl);
@@ -331,7 +362,7 @@ async function parse(bytes, src) {
       } catch { notes.push(`The material file ${lib} was not found next to the model, so a default material is used.`); }
     }
     const obj = loader.parse(text);
-    obj.name = obj.name || init.name;
+    obj.name = obj.name || name;
     obj.traverse(o => { if (o.isMesh && o.geometry && !o.geometry.index) o.geometry.userData.faceted = true; });
     return { object: obj, animations: [], notes };
   }
@@ -339,7 +370,7 @@ async function parse(bytes, src) {
     let obj;
     try { obj = new ThreeMFLoader().parse(buf(bytes)); } catch (e) { throw new Error('The 3MF package could not be read: ' + (e && e.message ? e.message : e)); }
     if (!obj) throw new Error('The 3MF package has no 3D model part.');
-    obj.name = obj.name || init.name;
+    obj.name = obj.name || name;
     return { object: obj, animations: [], notes };
   }
   throw new Error('Unknown file type.');
@@ -403,8 +434,8 @@ function visibleBox(obj) {
   return b;
 }
 
-function fitView(target) {
-  const b = visibleBox(target || root);
+function fitView(target, given) {
+  const b = given || visibleBox(target || root);
   if (b.isEmpty()) return;
   if (!target) box = b.clone();
   const center = b.getCenter(new THREE.Vector3());

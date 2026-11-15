@@ -32,12 +32,14 @@ function sizePlan(size, maxFileMB) {
 
 const isBytes = v => v instanceof Uint8Array;
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const PRO_FEATURES = ['print', 'section', 'turntable'];
-/** Files the Pro tools save: file name suffix, extension and save dialog filter. */
+const PRO_FEATURES = ['print', 'section', 'turntable', 'asset', 'overlay']; // PROVAL4: + glTF asset check, overlay model
+/** Files the Pro tools save: the tool, file name suffix, extension and save dialog filter. */
 const SAVE_KINDS = {
-  'report-md': { suffix: '-print-check', ext: 'md', filter: 'Markdown' },
-  'report-json': { suffix: '-print-check', ext: 'json', filter: 'JSON' },
-  'section-svg': { suffix: '-section', ext: 'svg', filter: 'SVG drawing' },
+  'report-md': { feature: 'print', suffix: '-print-check', ext: 'md', filter: 'Markdown' },
+  'report-json': { feature: 'print', suffix: '-print-check', ext: 'json', filter: 'JSON' },
+  'section-svg': { feature: 'section', suffix: '-section', ext: 'svg', filter: 'SVG drawing' },
+  'asset-md': { feature: 'asset', suffix: '-asset-check', ext: 'md', filter: 'Markdown' },
+  'asset-json': { feature: 'asset', suffix: '-asset-check', ext: 'json', filter: 'JSON' },
 };
 const PRINT_DEFAULTS = { material: 'PLA', infill: 15, wall: 0.8, diameter: 1.75, pricePerKg: 20, unit: 'mm' };
 const MATERIAL_NAMES = ['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'Nylon (PA12)', 'PC', 'Resin (standard)'];
@@ -88,13 +90,14 @@ function validateWebviewMessage(m) {
     // Zovo Pro (lane PRO4)
     case 'proAsk':
     case 'proUsed':
+    case 'proClosed':
       if (!PRO_FEATURES.includes(m.feature)) return { ok: false };
       return { ok: true, msg: { type: m.type, feature: m.feature } };
     case 'proCmd':
       if (!['getPro', 'unlock', 'enterKey', 'hide'].includes(m.cmd)) return { ok: false };
       return { ok: true, msg: { type: 'proCmd', cmd: m.cmd } };
     case 'saveText':
-      if (!SAVE_KINDS[m.kind] || !str(m.text, 20 * MB)) return { ok: false };
+      if (!SAVE_KINDS[m.kind] || !str(m.text, 20 * MB)) return { ok: false }; // asset-*: the host saves its own copy
       return { ok: true, msg: { type: 'saveText', kind: m.kind, text: m.text } };
     case 'printPrefs': {
       // One changed field at a time; the host merges it into the stored settings.

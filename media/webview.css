@@ -64,3 +64,20 @@ button[hidden], section[hidden] { display: none; }
 .pro-num { width: 70px; font: inherit; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); border-radius: 2px; padding: 1px 4px; }
 .pro-suffix { opacity: .7; font-size: 11px; }
 .pro-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+/* PROVAL4: glTF asset check and overlay model */
+.stats .row.caution .v { color: var(--vscode-editorWarning-foreground, #cca700); }
+.pro-asset h3 { font-size: 11px; opacity: .8; margin: 10px 0 4px; font-weight: 600; }
+.pro-asset .stats .k { width: 120px; }
+.asset-list { margin: 6px 0; }
+.asset-item { margin: 2px 0; }
+.asset-item summary { cursor: pointer; line-height: 1.4; }
+.asset-item .sev { font-size: 10px; font-weight: 700; padding: 0 4px; border-radius: 3px; border: 1px solid currentColor; }
+.asset-item.sev-error .sev { color: var(--vscode-errorForeground, #f48771); }
+.asset-item.sev-warning .sev { color: var(--vscode-editorWarning-foreground, #cca700); }
+.asset-item.sev-note .sev { opacity: .75; }
+.asset-item .cnt { opacity: .7; font-variant-numeric: tabular-nums; }
+.asset-item ul { margin: 2px 0 6px; padding-left: 18px; font-size: 11px; word-break: break-word; }
+.asset-item li.more { opacity: .7; list-style: none; }
+.overlaybar input[type=range] { width: 90px; }
+.overlaybar input[type=color] { width: 28px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; }
+.overlaybar .ov-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }

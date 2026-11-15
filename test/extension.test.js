@@ -62,7 +62,7 @@ test('activate registers the custom editor and the commands; manifest matches', 
   ext.activate(ctxOf());
   assert.equal(vscodeMock.window.registered[0][0], 'modelViewer.preview');
   assert.equal(vscodeMock.window.registered[0][2].supportsMultipleEditorsPerDocument, true);
-  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.enterKey', 'modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.printCheck', 'modelViewer.removeLicense', 'modelViewer.sectionView', 'modelViewer.supportDeveloper', 'modelViewer.turntableExport', 'modelViewer.unlockWithSponsors', 'modelViewer.zovoPro.print', 'modelViewer.zovoPro.section', 'modelViewer.zovoPro.turntable', 'modelViewer.zovoStatus', 'modelViewer.zovoTitle.print', 'modelViewer.zovoTitle.section', 'modelViewer.zovoTitle.turntable']); // CYCLE2B: + title bar, status bar
+  assert.deepEqual(vscodeMock.commands.list.sort(), ['modelViewer.assetCheck', 'modelViewer.enterKey', 'modelViewer.enterLicenseKey', 'modelViewer.getPro', 'modelViewer.moreViewers', 'modelViewer.openWalkthrough', 'modelViewer.openWith', 'modelViewer.overlayModel', 'modelViewer.payByCard', 'modelViewer.payWithPayPal', 'modelViewer.printCheck', 'modelViewer.removeLicense', 'modelViewer.sectionView', 'modelViewer.supportDeveloper', 'modelViewer.turntableExport', 'modelViewer.unlockWithSponsors', 'modelViewer.zovoPro.asset', 'modelViewer.zovoPro.overlay', 'modelViewer.zovoPro.print', 'modelViewer.zovoPro.section', 'modelViewer.zovoPro.turntable', 'modelViewer.zovoStatus', 'modelViewer.zovoTitle.asset', 'modelViewer.zovoTitle.overlay', 'modelViewer.zovoTitle.print', 'modelViewer.zovoTitle.section', 'modelViewer.zovoTitle.turntable']); // CYCLE2B: + title bar, status bar; PROVAL4: + glTF asset check, Overlay model
   const pkg = require('../package.json');
   assert.equal(pkg.contributes.customEditors[0].viewType, ext.VIEW_TYPE);
   assert.deepEqual(pkg.contributes.customEditors[0].selector.map(s => s.filenamePattern), ['*.glb', '*.gltf', '*.stl', '*.obj', '*.ply', '*.3mf']);
@@ -188,7 +188,7 @@ test('support: the footer shows by default and modelViewer.showSupportLinks=fals
       assert.equal(/id="zovo-support"/.test(html), shown, String(val));
       // REACH1: the toolbar row's script carries its own getPro link; the footer check looks at the page without it
       assert.equal(html.replace(/<script nonce="[^"]+">\(function \(\) \{[\s\S]*?<\/script>/, '').includes('command:modelViewer.getPro'), shown);
-      assert.deepEqual(f.panel.webview.options.enableCommandUris, ['modelViewer.supportDeveloper', 'modelViewer.moreViewers', 'modelViewer.getPro', 'modelViewer.payWithPayPal', 'workbench.action.openSettings', 'modelViewer.printCheck', 'modelViewer.sectionView', 'modelViewer.turntableExport']);
+      assert.deepEqual(f.panel.webview.options.enableCommandUris, ['modelViewer.supportDeveloper', 'modelViewer.moreViewers', 'modelViewer.getPro', 'modelViewer.payWithPayPal', 'workbench.action.openSettings', 'modelViewer.printCheck', 'modelViewer.sectionView', 'modelViewer.turntableExport', 'modelViewer.assetCheck', 'modelViewer.overlayModel']);
     }
   } finally { delete state.config.showSupportLinks; }
 });
@@ -211,24 +211,26 @@ test('pro: ready sends the Pro state after init, with 1 free try per tool and no
   const p = last(f, 'pro');
   assert.equal(p.shown, true);
   assert.equal(p.pro, false);
-  assert.deepEqual(Object.keys(p.features), ['print', 'section', 'turntable']);
+  assert.deepEqual(Object.keys(p.features), ['print', 'section', 'turntable', 'asset', 'overlay']);
   assert.equal(p.features.print.label, 'Pro, 1 free try');
   assert.equal(p.prefs.material, 'PLA');
   assert.equal(state.infos.length, 0, 'nothing shows on open');
 });
 
-test('pro: print check uses one try per tab; after 1 tab the click shows one modal and no go', async () => {
+test('pro: print check uses its one try; the next run asks again, in the same tab too (PROVAL4); then one modal and no go', async () => {
   const ctx = ctxOf(); ext.activate(ctx);
   for (let i = 0; i < 1; i++) {
     const f = await proTab(ctx);
     await f.send({ type: 'proAsk', feature: 'print' });
     assert.equal(last(f, 'proGo').feature, 'print');
     await f.send({ type: 'proUsed', feature: 'print' });
-    await f.send({ type: 'proUsed', feature: 'print' }); // a second run in the same tab is free
+    await f.send({ type: 'proUsed', feature: 'print' }); // a report without a new allowed run counts nothing
     assert.equal(ctx.globalState.data.get('modelViewer.proTrial').print, i + 1);
     assert.match(state.status.at(-1), /you used the free try of print check on this computer/);
+    state.infos.length = 0; state.modal = undefined;
     await f.send({ type: 'proAsk', feature: 'print' });
-    assert.equal(f.sent.filter(m => m.type === 'proGo').length, 2, 'the tab keeps the feature');
+    assert.equal(f.sent.filter(m => m.type === 'proGo').length, 1, 'PROVAL4: the tab does not keep the tool after its try');
+    assert.ok(state.infos.some(a => a[1] && a[1].modal && /Print check is part of Zovo Pro/.test(a[0])));
   }
   state.infos.length = 0; state.modal = undefined;
   const g = await proTab(ctx);

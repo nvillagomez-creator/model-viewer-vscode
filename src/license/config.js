@@ -27,6 +27,16 @@ module.exports = {
         "id": "turntable",
         "title": "Turntable export",
         "line": "Saves a 360 degree turn of the model as an animated GIF for a README, a pull request or a shop page, or as numbered PNG frames, with the view, lights and background you set."
+      },
+      {
+        "id": "asset",
+        "title": "glTF asset check",
+        "line": "Checks a .glb or .gltf file before you ship it: references, buffer and accessor ranges, min/max, indices, normals, degenerate triangles, textures and unused parts, with scene stats."
+      },
+      {
+        "id": "overlay",
+        "title": "Overlay model",
+        "line": "Loads a second model into the same view, with its own colour and opacity, aligned by origin or box centre, to compare a scan with a CAD part or an old export with a new one."
       }
     ]
   }

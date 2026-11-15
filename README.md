@@ -8,7 +8,7 @@ Click a .stl, .obj, .glb, .gltf, .ply or .3mf file to turn it, measure it and pl
 - Click two points to measure, and turn on wireframe, normals or the bounding box.
 - No network calls. It reads .bin, .mtl and texture files next to the model.
 
-Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds a print check (volume, weight, filament and cost, and a watertight check), a section view and a turntable GIF export, with 1 free try each. Pay by card, no account needed ([what is free and what is Pro](#pro-tools-for-3d-printing-and-sharing)).
+Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds a print check (volume, weight, filament and cost, and a watertight check), a section view, a turntable GIF export, a glTF asset check (a report of what is wrong in a .glb or .gltf before you ship it) and Overlay model (a second model in the same view, to compare a scan with a CAD part), with 1 free try each. Pay by card, no account needed ([what is free and what is Pro](#pro-tools-for-3d-printing-and-sharing)).
 
 ## More about it
 
@@ -23,7 +23,7 @@ Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on yo
 - You see what is in the file. The panel counts vertices, triangles, materials and textures, gives the size in model units, and lists every node with a checkbox to hide it.
 - You can check a part before you print or ship it. Click two points to get the distance with its X, Y and Z parts, and switch on wireframe, vertex normals or the bounding box.
 - It stays local and light. The viewer draws with three.js inside VS Code, makes no network calls, and reads `.bin` buffers, `.mtl` files and textures from the folder next to the model.
-- Pro, if you want it: a print check (volume, weight, filament and cost, and a watertight check with the bad edges marked), a section view that cuts the model and measures the cut, and a turntable GIF export. Each Pro tool has 1 free try. Zovo Pro is USD 19 once for every Zovo viewer.
+- Pro, if you want it: a print check (volume, weight, filament and cost, and a watertight check with the bad edges marked), a section view that cuts the model and measures the cut, a turntable GIF export, a glTF asset check with a saved report, and Overlay model to compare two models in one view. Each Pro tool has 1 free try. Zovo Pro is USD 19 once for every Zovo viewer.
 
 ## Quick start
 
@@ -88,11 +88,14 @@ PLY files without faces open as point clouds, with their colours.
 | `modelViewer.maxFileMB` | 1024 | Files larger than this show a message and are not read |
 | `modelViewer.askForRating` | true | Ask for a rating after models opened without an error in 2 sessions at least 4 hours apart. "Later" asks one more time after 7 days, "No thanks" never again. It never asks after an error. In Cursor, Windsurf and VSCodium "Rate it" opens Open VSX. Turn it off with `false`. |
 | `modelViewer.showSupportLinks` | true | Show the small Rate, More free viewers, Zovo Pro and PayPal links in the status line. |
-| `modelViewer.showProFeatures` | true | Off: hide the Pro tools (Print check, Section, Turntable), their PRO badges and the Zovo Pro commands, so you see only the free viewer. With a Zovo Pro license they always show. |
+| `modelViewer.assetCheck.maxTextureSize` | 4096 | glTF asset check (Pro): textures wider or taller than this many pixels get a warning. |
+| `modelViewer.assetCheck.maxTriangles` | 0 | glTF asset check (Pro): warn when the default scene draws more triangles than this. 0 is off. |
+| `modelViewer.assetCheck.maxDrawCalls` | 0 | glTF asset check (Pro): warn when the default scene needs more draw calls than this. 0 is off. |
+| `modelViewer.showProFeatures` | true | Off: hide the Pro tools (Print check, Section, Turntable, glTF asset check, Overlay), their PRO badges and the Zovo Pro commands, so you see only the free viewer. With a Zovo Pro license they always show. |
 
 ## Pro tools for 3D printing and sharing
 
-Everything above is free and stays free. Three tools for people who print or ship models are part of Zovo Pro. Each one has 1 free try on your computer, so you can see what it does on your own files first.
+Everything above is free and stays free. Five tools for people who print, ship or compare models are part of Zovo Pro. Each one has 1 free try on your computer, so you can see what it does on your own files first.
 
 ![The gear STL in STL Viewer with the Print check panel: 81.53 by 81.53 by 22.80 mm, 63.08 cm³, 180.7 cm², watertight yes, 2 separate shells, and for PLA at 15 percent infill a weight of 27.0 g (solid 78.2 g), the filament length and the cost](https://github.com/theluckystrike/model-viewer-vscode/raw/9db879ca704bffea8a0fdf2e83c333a13ff5a774/images/print-check.png)
 
@@ -110,7 +113,24 @@ Press Section to cut the model with a plane along X, Y or Z and move it with the
 
 Press Turntable and pick a size: a GIF of 480 × 480, 640 × 480 or 800 × 600 pixels that turns 360 degrees in 3 to 6 seconds, or 72 numbered PNG frames for a video tool. It uses the view, lights and background you set. Esc stops it.
 
-A free try of the print check or the section view covers one open file tab, so you can change the settings and run it again in that tab. A turntable try is used only when the file is saved; a cancelled or stopped export costs nothing.
+### glTF asset check
+
+Open a .glb or .gltf file and press "Run asset check" in the side panel, or run "glTF Asset Check (Zovo Pro)" from the Command Palette. It reads the file and the `.bin` and texture files it points to, and lists what it finds as errors, warnings and notes, each with the place in the file (for example `accessors[3]` or `meshes[0].primitives[1].indices`):
+
+- the GLB header and chunks, the JSON, `asset.version` and required fields, and every reference to a node, mesh, accessor, material, texture or image;
+- buffer views and accessors that reach past the end of their data, accessor min/max against the real values, indices past the last vertex, and NaN values;
+- normals that are not unit length, degenerate triangles, skin weights that do not add up to 1, and animation times that do not rise;
+- missing or unreadable textures, textures that are not a power of two or are larger than your budget, and nodes, meshes, materials, textures and images that nothing uses.
+
+Under the findings it lists the scene stats: draw calls, triangles on screen, vertices, texture pixels and their GPU memory, and the bytes for geometry, textures, animation and JSON. Copy the report, or save it as Markdown or JSON for a pull request or a build log. Set texture, triangle and draw call budgets with the `modelViewer.assetCheck.*` settings. The rules are our own; the check runs on your computer.
+
+### Overlay model
+
+Press Overlay (or run "Overlay a Second Model (Zovo Pro)") and pick a second model: a scan to lay over the CAD part, or the new export over the old one. Model B shows in the same view in its own colour, with an opacity slider. Align it by the origins or by the centres of the two bounding boxes, set its scale when the files use different units (mm, m or inches), switch it on and off with "Show B", and "Fit both" frames the two. The bar gives the triangle count of model B and how far its centre is from this model's centre. Any format the viewer opens works as model B, with its `.bin`, `.mtl` and texture files.
+
+### How the free tries count
+
+Each Pro tool has 1 free try on this computer. A try is used when the tool has given its result: the print check report, the section view, a saved turntable, the asset check report, or model B on screen. Escape, a cancelled dialog or an error uses none. After the try, the next run of that tool opens the Zovo Pro window when you click it, in any file and any tab, including the tab that used the try. While a result is on screen you can still change its settings (material, infill, the section slider, the overlay colour) and save it.
 
 ### Getting Pro
 
@@ -128,7 +148,7 @@ Nothing about Pro shows up on its own: there is no popup when a file opens, no c
 
 ## Privacy and safety
 
-The extension has no telemetry and makes no network calls, except one call to GitHub when you choose "Zovo Pro: I already paid: unlock with GitHub Sponsors" (a monthly sponsor gets one silent recheck every 30 days). A license key is checked on your computer. "Get Zovo Pro, USD 19" opens a page in your browser. The model file is never written. The extension writes only the files you save: the Screenshot PNG, and with Pro the print check report, the section SVG and the turntable GIF or PNG frames. After you turn on Zovo Pro it also writes `~/.zovo/pro.json`, so your other Zovo extensions are Pro too. The webview runs under a strict Content Security Policy with no remote sources, and names from the file are shown as plain text. Sibling files (`.bin`, `.mtl`, textures) load only from the model folder and the open workspace folders.
+The extension has no telemetry and makes no network calls, except one call to GitHub when you choose "Zovo Pro: I already paid: unlock with GitHub Sponsors" (a monthly sponsor gets one silent recheck every 30 days). A license key is checked on your computer. "Get Zovo Pro, USD 19" opens a page in your browser. The model file is never written. The extension writes only the files you save: the Screenshot PNG, and with Pro the print check report, the section SVG, the turntable GIF or PNG frames and the asset check report. Overlay model only reads the model you pick and the files next to it. After you turn on Zovo Pro it also writes `~/.zovo/pro.json`, so your other Zovo extensions are Pro too. The webview runs under a strict Content Security Policy with no remote sources, and names from the file are shown as plain text. Sibling files (`.bin`, `.mtl`, textures) load only from the model folder and the open workspace folders.
 
 ## Limits
 

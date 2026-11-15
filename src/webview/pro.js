@@ -1,4 +1,5 @@
-// Zovo Pro tools in the webview (lane PRO4): Print check, Section view, Turntable export.
+// Zovo Pro tools in the webview (lane PRO4): Print check, Section view, Turntable export. PROVAL4: + glTF asset check
+// (the host runs the check, this file shows the report) and Overlay model (a second model in the same view).
 // The host decides whether a tool may run (license or a free try) and saves every file. Nothing here talks to the
 // network. All text goes in with textContent.
 import * as THREE from 'three';
@@ -10,18 +11,24 @@ const UNITLESS = new Set(['stl', 'obj', 'ply']);
 
 export function setupPro(c) {
   const { h, ui, vscode } = c;
-  const view = { shown: false, pro: false, features: {}, granted: [], prefs: { material: 'PLA', infill: 15, wall: 0.8, diameter: 1.75, pricePerKg: 20, unit: 'mm' } };
+  const view = { shown: false, pro: false, features: {}, prefs: { material: 'PLA', infill: 15, wall: 0.8, diameter: 1.75, pricePerKg: 20, unit: 'mm' } };
   const waiting = {}; // feature -> function to run when the host says go
   const badge = () => h('span', { class: 'pro-badge', text: 'PRO' });
 
   // ---------- shared ----------
-  const allowedHere = f => view.pro || view.granted.includes(f);
+  // PROVAL4 (HEXFIX1 rule): a free try never unlocks a tool for this tab. Every new run asks the host, which checks
+  // the shared counter; only Zovo Pro skips the ask. `fresh` marks a run the host allowed: its result reports proUsed
+  // once. Changing the settings of a result already on screen (material, infill, unit, the section slider, the
+  // overlay colour) is the same run.
+  const fresh = new Set();
+  const allowedHere = () => view.pro;
   function ask(f, run) {
-    if (allowedHere(f)) { run(); return; }
+    if (view.pro) { run(); return; }
     waiting[f] = run;
     vscode.postMessage({ type: 'proAsk', feature: f });
   }
-  function used(f) { if (!view.pro && !view.granted.includes(f)) { view.granted.push(f); vscode.postMessage({ type: 'proUsed', feature: f }); } }
+  function used(f) { if (fresh.has(f)) { fresh.delete(f); if (!view.pro) vscode.postMessage({ type: 'proUsed', feature: f }); } }
+  function closed(f) { if (!view.pro) vscode.postMessage({ type: 'proClosed', feature: f }); }
   /** Millimetres per model unit: glTF is in metres, 3MF in millimetres, STL, OBJ and PLY in the unit the user picks. */
   function mmPerUnit() {
     if (c.fmt === 'glb' || c.fmt === 'gltf') return 1000;
@@ -85,10 +92,10 @@ export function setupPro(c) {
           h('div', { class: 'pro-meta', text: f.label || '' }),
           links());
       },
-      start() {
+      start(go) {
         if (!c.model) return;
         if (!c.stats || !c.stats.meshes) { c.setHint('The print check needs a mesh. This file has only points.'); return; }
-        ask('print', () => p.run());
+        if (go) { fresh.add('print'); p.run(); } else ask('print', () => p.run());
       },
       run() {
         p.running = true;
@@ -103,13 +110,13 @@ export function setupPro(c) {
             p.running = false;
             used('print');
             p.render();
-          } catch (e) { p.running = false; body.textContent = ''; body.append(h('p', { class: 'pro-note err', text: e && e.message ? e.message : String(e) }), h('button', { type: 'button', text: 'Try again', onclick: () => p.run() })); }
+          } catch (e) { p.running = false; body.textContent = ''; body.append(h('p', { class: 'pro-note err', text: e && e.message ? e.message : String(e) }), h('button', { type: 'button', text: 'Try again', onclick: () => p.start() })); }
         }, 20);
       },
       stale() {
         const b = body.querySelector('.pro-stale');
         if (b) return;
-        body.prepend(h('p', { class: 'pro-note warn pro-stale' }, 'The visible parts changed. ', h('button', { type: 'button', class: 'link', text: 'Run again', onclick: () => p.run() })));
+        body.prepend(h('p', { class: 'pro-note warn pro-stale' }, 'The visible parts changed. ', h('button', { type: 'button', class: 'link', text: 'Run again', onclick: () => p.start() })));
       },
       estimate() {
         const r = p.result, pr = view.prefs;
@@ -291,10 +298,11 @@ export function setupPro(c) {
         }
       }
     }
-    s.open = () => {
+    s.open = (go) => {
       if (!c.model) return;
       if (!c.stats || !c.stats.meshes) { c.setHint('The section view needs a mesh. This file has only points.'); return; }
-      ask('section', () => {
+      if (go) fresh.add('section');
+      (go ? (fn) => fn() : (fn) => ask('section', fn))(() => {
         try { s.bounds = bounds(); } catch (e) { c.setHint(e && e.message ? e.message : String(e)); return; }
         s.on = true;
         s.axis = c.upAxis === 'z' ? 2 : 1;
@@ -311,6 +319,7 @@ export function setupPro(c) {
     s.close = () => {
       if (!s.on) return;
       s.on = false;
+      closed('section');
       bar.hidden = true;
       ui.sectionBtn.setAttribute('aria-pressed', 'false');
       clip(false);
@@ -395,19 +404,204 @@ export function setupPro(c) {
   }
   window.addEventListener('keydown', e => { if (turn.busy && e.key === 'Escape') { turn.cancel = true; e.preventDefault(); e.stopPropagation(); } }, true);
 
+  // ---------- glTF asset check (PROVAL4) ----------
+  // The host reads the file and runs src/core/assetcheck.js; this panel shows the report. Copy and Save use the host's
+  // copy of the report text.
+  const asset = (() => {
+    const head = h('h2', {}, 'glTF asset check ', badge());
+    const body = h('div', { class: 'pro-body' });
+    const el = h('section', { class: 'pro-asset' }, head, body);
+    const SEV = { error: 'Error', warning: 'Warning', note: 'Note' };
+    const a = {
+      el, report: null, busy: false,
+      applies: () => c.fmt === 'glb' || c.fmt === 'gltf',
+      intro() {
+        body.textContent = '';
+        const f = view.features.asset || {};
+        body.append(
+          h('p', { class: 'pro-note', text: 'Checks this file before you ship it: structure, references, buffer and accessor ranges, min/max, indices, normals, degenerate triangles, textures, unused parts, with scene stats and bytes by part.' }),
+          h('button', { type: 'button', class: 'pro-run', text: 'Run asset check', title: 'Zovo Pro', onclick: () => a.start() }),
+          h('div', { class: 'pro-meta', text: f.label || '' }));
+      },
+      start() { if (!a.busy) vscode.postMessage({ type: 'proAsk', feature: 'asset' }); },
+      busyNow() { a.busy = true; c.showPanel(); body.textContent = ''; body.append(h('p', { class: 'pro-note', text: 'Checking the asset...' })); },
+      failed(text) { a.busy = false; body.textContent = ''; body.append(h('p', { class: 'pro-note err', text }), h('button', { type: 'button', text: 'Try again', onclick: () => a.start() })); },
+      show(m) {
+        a.busy = false;
+        a.report = m;
+        fresh.add('asset');
+        const r = m.report;
+        body.textContent = '';
+        const n = x => Number(x).toLocaleString('en-US');
+        const cls = r.status === 'fail' ? 'warn' : r.status === 'warn' ? 'caution' : 'ok';
+        body.append(h('div', { class: 'stats' },
+          h('div', { class: 'row ' + cls }, h('span', { class: 'k', text: 'Result' }), h('span', { class: 'v', text: m.statusText })),
+          h('div', { class: 'row' }, h('span', { class: 'k', text: 'Found' }), h('span', { class: 'v', text: `${n(r.counts.error)} errors, ${n(r.counts.warning)} warnings, ${n(r.counts.note)} notes` }))));
+        const list = h('div', { class: 'asset-list' });
+        for (const i of r.issues.slice(0, 200)) {
+          const ex = i.examples.map(e => h('li', { text: e.where + (e.detail ? `: ${e.detail}` : '') }));
+          if (i.count > i.examples.length) ex.push(h('li', { class: 'more', text: `and ${n(i.count - i.examples.length)} more (all in Save .json)` }));
+          list.append(h('details', { class: 'asset-item sev-' + i.severity },
+            h('summary', {}, h('span', { class: 'sev', text: SEV[i.severity] || i.severity }), ' ', i.title, h('span', { class: 'cnt', text: ` ${n(i.count)}` })),
+            h('ul', {}, ...ex)));
+        }
+        if (r.issues.length) body.append(list);
+        const rows = h('div', { class: 'stats' }, ...m.rows.map(([k, v]) => h('div', { class: 'row' }, h('span', { class: 'k', text: k }), h('span', { class: 'v', text: v }))));
+        body.append(h('h3', { text: 'Scene stats' }), rows,
+          h('div', { class: 'pro-actions' },
+            h('button', { type: 'button', text: 'Copy report', onclick: () => vscode.postMessage({ type: 'copy', text: m.md }) }),
+            h('button', { type: 'button', text: 'Save .md', onclick: () => vscode.postMessage({ type: 'saveText', kind: 'asset-md', text: '' }) }),
+            h('button', { type: 'button', text: 'Save .json', onclick: () => vscode.postMessage({ type: 'saveText', kind: 'asset-json', text: '' }) }),
+            h('button', { type: 'button', text: 'Run again', title: 'Check the file again (a new run)', onclick: () => a.start() })),
+          h('p', { class: 'pro-note small', text: `Budgets: textures up to ${r.budgets.maxTextureSize} px${r.budgets.maxTriangles ? `, ${n(r.budgets.maxTriangles)} triangles` : ''}${r.budgets.maxDrawCalls ? `, ${n(r.budgets.maxDrawCalls)} draw calls` : ''} (settings modelViewer.assetCheck.*). Checked offline in ${r.ms} ms.` }));
+        c.showPanel();
+        if (el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+        used('asset');
+        c.setHint(`glTF asset check: ${m.statusText}.`);
+      },
+    };
+    return a;
+  })();
+
+  // ---------- Overlay model (PROVAL4) ----------
+  // Model B in its own group next to the viewer's model, with its own colour and opacity, aligned by origin or by the
+  // centre of the bounding boxes. Each load of a model B is one run; its controls change only how B is drawn.
+  const overlay = (() => {
+    const group = new THREE.Group();
+    group.name = 'overlay';
+    group.userData.helper = true; // not part of the viewer's model: stats, measure and the A-side Pro tools ignore it
+    const name = h('span', { class: 'ov-name' });
+    const color = h('input', { type: 'color', value: '#ff4fa3', 'aria-label': 'Colour of the overlay model', title: 'Colour of the overlay model' });
+    const opacity = h('input', { type: 'range', min: '10', max: '100', step: '5', value: '60', 'aria-label': 'Opacity of the overlay model', title: 'Opacity' });
+    const align = h('select', { 'aria-label': 'Align', title: 'How model B sits against this model' }, h('option', { value: 'origin', text: 'Align: origins' }), h('option', { value: 'center', text: 'Align: box centres' }));
+    const SCALES = [['1', 'Scale: 1:1'], ['0.001', 'Scale: mm to m'], ['1000', 'Scale: m to mm'], ['25.4', 'Scale: in to mm'], ['0.0393700787', 'Scale: mm to in']];
+    const scale = h('select', { 'aria-label': 'Scale of the overlay model', title: 'Scale of model B, for files in other units' }, ...SCALES.map(([v, t]) => h('option', { value: v, text: t })));
+    const up = h('select', { 'aria-label': 'Up axis of the overlay model', title: 'Which axis of model B points up' }, h('option', { value: 'y', text: 'B: Y up' }), h('option', { value: 'z', text: 'B: Z up' }));
+    const visible = h('button', { type: 'button', text: 'Show B', 'aria-pressed': 'true', title: 'Show or hide the overlay model' });
+    const fit = h('button', { type: 'button', text: 'Fit both', title: 'Fit both models in view' });
+    const read = h('span', { class: 'pro-read' });
+    const remove = h('button', { type: 'button', text: 'Remove', title: 'Remove the overlay model' });
+    const bar = h('div', { class: 'animbar overlaybar', hidden: true }, h('span', { class: 'label', text: 'Overlay' }), name, color, opacity, align, scale, up, visible, fit, read, h('span', { class: 'grow' }), remove);
+    const o = { bar, group, on: false, obj: null, name: '', fmt: '' };
+    const mats = [];
+    function paint() {
+      const col = new THREE.Color(color.value), op = Number(opacity.value) / 100;
+      for (const m of mats) { m.color.copy(col); m.opacity = op; m.transparent = op < 1; m.depthWrite = op >= 1; m.needsUpdate = true; }
+      c.invalidate();
+    }
+    function place() {
+      if (!o.obj) return;
+      const sc = Number(scale.value) || 1;
+      group.position.set(0, 0, 0);
+      group.rotation.set(up.value === 'z' ? -Math.PI / 2 : 0, 0, 0);
+      group.scale.setScalar(sc);
+      group.updateMatrixWorld(true);
+      const bb = c.visibleBox(group), ba = c.visibleBox(c.root);
+      if (align.value === 'center' && !bb.isEmpty() && !ba.isEmpty()) {
+        group.position.copy(ba.getCenter(new THREE.Vector3()).sub(bb.getCenter(new THREE.Vector3())));
+        group.updateMatrixWorld(true);
+      }
+      // the offset of the box centres, in the axes and unit of this model (before its up-axis turn)
+      const b2 = c.visibleBox(group);
+      if (!b2.isEmpty() && !ba.isEmpty()) {
+        const inv = new THREE.Matrix4().copy(c.root.matrixWorld).invert();
+        const d = b2.getCenter(new THREE.Vector3()).sub(ba.getCenter(new THREE.Vector3())).applyMatrix3(new THREE.Matrix3().setFromMatrix4(inv));
+        const f = x => PC.fmtNum(Math.abs(x) < 1e-9 ? 0 : x);
+        read.textContent = `${o.tris.toLocaleString('en-US')} tris · centre offset ${f(d.x)}, ${f(d.y)}, ${f(d.z)} ${c.sceneUnit}`;
+      }
+      c.invalidate();
+    }
+    function clear() {
+      if (o.obj) { group.remove(o.obj); o.obj.traverse(x => { if (x.geometry) x.geometry.dispose(); }); }
+      for (const m of mats) m.dispose();
+      mats.length = 0;
+      o.obj = null;
+    }
+    o.close = () => {
+      if (!o.on) return;
+      clear();
+      o.on = false;
+      bar.hidden = true;
+      ui.overlayBtn.setAttribute('aria-pressed', 'false');
+      closed('overlay');
+      c.resize(); c.invalidate();
+      c.setHint('Overlay removed.');
+    };
+    o.load = async (m) => {
+      const bytes = m.data instanceof Uint8Array ? m.data : new Uint8Array(m.data);
+      c.setHint(`Loading ${m.name} as the overlay...`);
+      let res;
+      try { res = await c.parseModel(bytes, m.format, m.name, m.files || {}); } catch (e) {
+        fresh.delete('overlay');
+        c.setHint(`${m.name} could not be overlaid: ${String(e && e.message ? e.message : e).replace(/\.+$/, '')}. No free try was used.`);
+        return;
+      }
+      // the materials of the new model B; they replace the old overlay's only once B has something to draw
+      let tris = 0;
+      const own = [];
+      res.object.traverse(x => {
+        if (x.isMesh && x.geometry) {
+          const g = x.geometry, mat = new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+          own.push(mat); x.material = mat;
+          tris += Math.floor((g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0) / 3);
+        } else if (x.isPoints) { const mat = new THREE.PointsMaterial({ size: x.material && x.material.size ? x.material.size : 0.01, sizeAttenuation: true }); own.push(mat); x.material = mat; }
+        x.userData.helper = true;
+      });
+      if (!own.length) { fresh.delete('overlay'); c.setHint(`${m.name} has no meshes or points to overlay. No free try was used.`); return; }
+      clear(); // removes the old model B and its materials; then B's own materials take colour and opacity in paint()
+      mats.push(...own);
+      o.obj = res.object; o.tris = tris; o.name = m.name; o.fmt = m.format;
+      group.add(o.obj);
+      if (!group.parent) c.scene.add(group);
+      // B's own up axis (the up-axis setting, else by format) and units that match this model where the formats tell
+      const set = c.initUp === 'y' || c.initUp === 'z' ? c.initUp : (m.format === 'stl' || m.format === '3mf' ? 'z' : 'y');
+      up.value = set;
+      const unitOf = f => (f === 'glb' || f === 'gltf' ? 'm' : f === '3mf' ? 'mm' : '');
+      const ua = unitOf(c.fmt), ub = unitOf(m.format);
+      scale.value = ua === 'm' && ub === 'mm' ? '0.001' : ua === 'mm' && ub === 'm' ? '1000' : '1';
+      group.visible = true; visible.setAttribute('aria-pressed', 'true');
+      name.textContent = m.name;
+      name.title = m.name;
+      o.on = true;
+      bar.hidden = false;
+      ui.overlayBtn.setAttribute('aria-pressed', 'true');
+      paint();
+      place();
+      c.resize();
+      const both = c.visibleBox(c.root).union(c.visibleBox(group));
+      if (!both.isEmpty()) c.fitBox(both);
+      used('overlay');
+      c.setHint(`Overlay: ${m.name} in colour over ${c.name}.${res.notes.length ? ' ' + res.notes.join(' ') : ''} Change its colour, opacity and alignment in the bar above.`);
+    };
+    color.addEventListener('input', paint);
+    opacity.addEventListener('input', paint);
+    for (const s of [align, scale, up]) s.addEventListener('change', place);
+    visible.addEventListener('click', () => { group.visible = !group.visible; visible.setAttribute('aria-pressed', String(group.visible)); c.invalidate(); });
+    fit.addEventListener('click', () => { const b = c.visibleBox(c.root).union(c.visibleBox(group)); if (!b.isEmpty()) c.fitBox(b); });
+    remove.addEventListener('click', () => o.close());
+    o.realign = () => { if (o.on) place(); };
+    o.probe = () => (o.on ? { name: o.name, format: o.fmt, tris: o.tris, visible: group.visible, align: align.value, scale: Number(scale.value), opacity: Number(opacity.value) / 100, color: color.value, readout: read.textContent, drawn: mats.map(x => ({ color: '#' + x.color.getHexString(), opacity: x.opacity })) } : null);
+    return o;
+  })();
+
   // ---------- toolbar, panel, state ----------
   ui.sectionBtn = h('button', { type: 'button', title: 'Section view: cut the model with a plane and measure the cut (Zovo Pro)', 'aria-pressed': 'false', onclick: () => (section.on ? section.close() : section.open()) }, 'Section ', badge());
   ui.turnBtn = h('button', { type: 'button', title: 'Turntable export: save a 360 degree turn as a GIF or PNG frames (Zovo Pro)', onclick: () => { if (!turn.busy) vscode.postMessage({ type: 'proAsk', feature: 'turntable' }); } }, 'Turntable ', badge());
+  ui.overlayBtn = h('button', { type: 'button', title: 'Overlay model: load a second model into this view to compare them (Zovo Pro)', 'aria-pressed': 'false', onclick: () => { if (c.model) vscode.postMessage({ type: 'proAsk', feature: 'overlay' }); } }, 'Overlay ', badge());
 
   function applyView() {
     const show = view.shown || view.pro;
-    for (const b of [ui.sectionBtn, ui.turnBtn]) b.hidden = !show;
+    for (const b of [ui.sectionBtn, ui.turnBtn, ui.overlayBtn]) b.hidden = !show;
     print.el.hidden = !show;
+    asset.el.hidden = !(show || asset.report) || !asset.applies();
     const lab = f => (view.features[f] && view.features[f].label) || '';
-    const set = (btn, f) => { const b = btn.querySelector('.pro-badge'); if (!b) return; b.hidden = view.pro || allowedHere(f); b.textContent = 'PRO'; b.title = lab(f) || 'Zovo Pro'; };
-    set(ui.sectionBtn, 'section'); set(ui.turnBtn, 'turntable');
+    const set = (btn, f) => { const b = btn.querySelector('.pro-badge'); if (!b) return; b.hidden = allowedHere(f); b.textContent = 'PRO'; b.title = lab(f) || 'Zovo Pro'; };
+    set(ui.sectionBtn, 'section'); set(ui.turnBtn, 'turntable'); set(ui.overlayBtn, 'overlay');
+    const ab = asset.el.querySelector('h2 .pro-badge');
+    if (ab) { ab.hidden = view.pro; ab.title = lab('asset'); }
+    if (!asset.report && !asset.busy) asset.intro();
     const pb = print.el.querySelector('h2 .pro-badge');
-    if (pb) { pb.hidden = view.pro || allowedHere('print'); pb.title = lab('print'); }
+    if (pb) { pb.hidden = allowedHere('print'); pb.title = lab('print'); }
     if (!print.result && !print.running) print.intro();
   }
 
@@ -417,26 +611,32 @@ export function setupPro(c) {
   let reachPending = null;
   function reachRun(f) {
     if (!c.model) { reachPending = f; return; }
-    if (f === 'print') { if (ui.side && ui.side.hidden && ui.panelBtn) ui.panelBtn.click(); print.start(); }
-    else if (f === 'section') { if (!section.on) section.open(); }
+    // PROVAL4: the host already checked the counter for this run, so it starts without a second ask
+    if (f === 'print') { if (ui.side && ui.side.hidden && ui.panelBtn) ui.panelBtn.click(); print.start(true); }
+    else if (f === 'section') { if (!section.on) section.open(true); }
   }
 
   return {
     sectionBar: section.bar,
+    overlayBar: overlay.bar,
     panel: print.el,
+    assetPanel: asset.el,
     busy: () => turn.busy,
-    modelChanged,
+    modelChanged() { modelChanged(); overlay.realign(); },
     loaded() { applyView(); if (reachPending) { const f = reachPending; reachPending = null; reachRun(f); } },
     onMessage(m) {
       if (m.type === 'pro') {
         view.shown = !!m.shown; view.pro = !!m.pro; view.features = m.features || {};
-        view.granted = Array.isArray(m.granted) ? m.granted.slice() : [];
         if (m.prefs) view.prefs = { ...view.prefs, ...m.prefs };
         applyView();
         return true;
       }
       if (m.type === 'zovoReachRun') { reachRun(m.feature); return true; }
-      if (m.type === 'proGo') { const run = waiting[m.feature]; delete waiting[m.feature]; if (run) run(); return true; }
+      if (m.type === 'proGo') { const run = waiting[m.feature]; delete waiting[m.feature]; if (run) { fresh.add(m.feature); run(); } return true; }
+      if (m.type === 'assetBusy') { asset.busyNow(); return true; }
+      if (m.type === 'assetFailed') { asset.failed(String(m.message || '')); return true; }
+      if (m.type === 'assetReport') { asset.show(m); return true; }
+      if (m.type === 'overlayLoad') { fresh.add('overlay'); overlay.load(m); return true; }
       if (m.type === 'turntable') { runTurntable(m); return true; }
       if (m.type === 'turntableAck') {
         const a = turn.acks.get(m.index);
@@ -445,6 +645,6 @@ export function setupPro(c) {
       }
       return false;
     },
-    probe: () => ({ view: { ...view }, print: print.result ? { watertight: print.result.watertight, volume: print.result.volume, area: print.result.area, openEdges: print.result.openEdges, shells: print.result.shells } : null, section: section.on ? { axis: section.axis, area: section.sec && section.sec.area, loops: section.sec && section.sec.loops.length } : null, turntableBusy: turn.busy }),
+    probe: () => ({ view: { ...view }, print: print.result ? { watertight: print.result.watertight, volume: print.result.volume, area: print.result.area, openEdges: print.result.openEdges, shells: print.result.shells } : null, section: section.on ? { axis: section.axis, area: section.sec && section.sec.area, loops: section.sec && section.sec.loops.length } : null, turntableBusy: turn.busy, asset: asset.report ? { status: asset.report.report.status, counts: asset.report.report.counts } : null, overlay: overlay.probe() }),
   };
 }

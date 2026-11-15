@@ -109,7 +109,7 @@ test('extension host writes only files the user picked: the screenshot and the P
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'extension.js'), 'utf8');
   assert.equal((src.match(/writeFile\(/g) || []).length, 4);
   assert.equal((src.match(/showSaveDialog\(/g) || []).length, 3);
-  assert.equal((src.match(/showOpenDialog\(/g) || []).length, 1);
+  assert.equal((src.match(/showOpenDialog\(/g) || []).length, 2); // PROVAL4: + Overlay model picks model B (read only, never written)
   assert.doesNotMatch(src, /https?:\/\//);
 });
 

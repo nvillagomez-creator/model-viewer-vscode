@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.9 (2026-11-15)
+
+- New Pro tool: glTF asset check. It checks a .glb or .gltf file before you ship it, with our own rules: structure and required fields, references, buffer and accessor ranges, accessor min/max against the data, index ranges, normals, degenerate triangles, missing, large and non-power-of-two textures, and unused nodes, meshes and materials. The report lists errors, warnings and notes with where they are, plus draw calls, triangles, texture memory and bytes by part. Copy it, or save it as Markdown or JSON. Budgets are in the new `modelViewer.assetCheck.*` settings.
+- New Pro tool: Overlay model. It loads a second model into the same view in its own colour and opacity, aligned by origin or by the centre of the bounding boxes, with a scale for files in other units and a switch to show or hide it. Use it to compare a scan with a CAD part, or an old export with a new one.
+- Both have 1 free try, like the other Pro tools. They are in the Pro tools row of the viewer, the Command Palette, the Explorer right-click menu, the title bar "..." menu and the Zovo Pro tab.
+- Every run of a Pro tool now checks the free try, in any file and any tab. Before, a try of the print check or the section view kept that tool on for the rest of the tab. Settings of a result on screen (material, infill, the section slider) still change without a new try, and its report or SVG still saves.
+- Prices and free features are unchanged. Nothing new shows on open.
+
 ## 0.2.8 (2026-11-15)
 
 - Pro tools now have 1 free try each (before: 3). Each Pro tool still runs fully once on this computer. The next use opens the Zovo Pro window, and only after you click the tool. A try of the print check or the section view still covers the tab it ran in.

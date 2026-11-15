@@ -2,7 +2,7 @@
   "name": "3d-model-viewer",
   "displayName": "STL Viewer, OBJ Viewer, GLB & glTF Viewer",
   "description": "STL viewer, OBJ viewer, GLB viewer and glTF viewer for 3D models in VS Code. Also opens PLY and 3MF, with wireframe, glTF animations, a scene tree, model stats, point-to-point measuring and PNG screenshots, all offline.",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -125,6 +125,16 @@
         "category": "3D Model Viewer"
       },
       {
+        "command": "modelViewer.assetCheck",
+        "title": "glTF Asset Check (Zovo Pro)",
+        "category": "3D Model Viewer"
+      },
+      {
+        "command": "modelViewer.overlayModel",
+        "title": "Overlay a Second Model (Zovo Pro)",
+        "category": "3D Model Viewer"
+      },
+      {
         "command": "modelViewer.getPro",
         "title": "Get Zovo Pro (USD 19 once, all 22 Zovo extensions)",
         "category": "Zovo Pro"
@@ -167,6 +177,14 @@
         "title": "Zovo Pro: Turntable export"
       },
       {
+        "command": "modelViewer.zovoPro.asset",
+        "title": "Zovo Pro: glTF asset check"
+      },
+      {
+        "command": "modelViewer.zovoPro.overlay",
+        "title": "Zovo Pro: Overlay model"
+      },
+      {
         "command": "modelViewer.zovoTitle.print",
         "title": "Zovo Pro: Print check"
       },
@@ -177,6 +195,14 @@
       {
         "command": "modelViewer.zovoTitle.turntable",
         "title": "Zovo Pro: Turntable export"
+      },
+      {
+        "command": "modelViewer.zovoTitle.asset",
+        "title": "Zovo Pro: glTF asset check"
+      },
+      {
+        "command": "modelViewer.zovoTitle.overlay",
+        "title": "Zovo Pro: Overlay model"
       },
       {
         "command": "modelViewer.zovoStatus",
@@ -284,6 +310,46 @@
           "command": "modelViewer.zovoPro.turntable",
           "when": "resourceExtname == .gltf && config.modelViewer.showProFeatures",
           "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.asset",
+          "when": "resourceExtname == .glb && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.asset",
+          "when": "resourceExtname == .gltf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.overlay",
+          "when": "resourceExtname == .stl && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.overlay",
+          "when": "resourceExtname == .obj && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.overlay",
+          "when": "resourceExtname == .ply && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.overlay",
+          "when": "resourceExtname == .3mf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.overlay",
+          "when": "resourceExtname == .glb && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
+        },
+        {
+          "command": "modelViewer.zovoPro.overlay",
+          "when": "resourceExtname == .gltf && config.modelViewer.showProFeatures",
+          "group": "zovoPro@1"
         }
       ],
       "commandPalette": [
@@ -328,6 +394,14 @@
           "when": "activeCustomEditorId == modelViewer.preview && (config.modelViewer.showProFeatures || modelViewer.proLicensed)"
         },
         {
+          "command": "modelViewer.assetCheck",
+          "when": "activeCustomEditorId == modelViewer.preview && (config.modelViewer.showProFeatures || modelViewer.proLicensed)"
+        },
+        {
+          "command": "modelViewer.overlayModel",
+          "when": "activeCustomEditorId == modelViewer.preview && (config.modelViewer.showProFeatures || modelViewer.proLicensed)"
+        },
+        {
           "command": "modelViewer.zovoPro.print",
           "when": "false"
         },
@@ -340,6 +414,14 @@
           "when": "false"
         },
         {
+          "command": "modelViewer.zovoPro.asset",
+          "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoPro.overlay",
+          "when": "false"
+        },
+        {
           "command": "modelViewer.zovoTitle.print",
           "when": "false"
         },
@@ -349,6 +431,14 @@
         },
         {
           "command": "modelViewer.zovoTitle.turntable",
+          "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoTitle.asset",
+          "when": "false"
+        },
+        {
+          "command": "modelViewer.zovoTitle.overlay",
           "when": "false"
         },
         {
@@ -375,6 +465,16 @@
           "command": "modelViewer.zovoTitle.turntable",
           "when": "activeCustomEditorId == modelViewer.preview && config.modelViewer.showProFeatures",
           "group": "zovoPro@3"
+        },
+        {
+          "command": "modelViewer.zovoTitle.asset",
+          "when": "activeCustomEditorId == modelViewer.preview && config.modelViewer.showProFeatures",
+          "group": "zovoPro@4"
+        },
+        {
+          "command": "modelViewer.zovoTitle.overlay",
+          "when": "activeCustomEditorId == modelViewer.preview && config.modelViewer.showProFeatures",
+          "group": "zovoPro@5"
         }
       ]
     },
@@ -431,7 +531,26 @@
         "modelViewer.showProFeatures": {
           "type": "boolean",
           "default": true,
-          "description": "Show the Zovo Pro tools (Print check, Section, Turntable) with their PRO badges and the Zovo Pro commands. Turn off to see only the free viewer. With a Zovo Pro license they always show."
+          "description": "Show the Zovo Pro tools (Print check, Section, Turntable, glTF asset check, Overlay) with their PRO badges and the Zovo Pro commands. Turn off to see only the free viewer. With a Zovo Pro license they always show."
+        },
+        "modelViewer.assetCheck.maxTextureSize": {
+          "type": "number",
+          "default": 4096,
+          "minimum": 256,
+          "maximum": 65536,
+          "description": "glTF asset check (Zovo Pro): textures wider or taller than this many pixels get a warning."
+        },
+        "modelViewer.assetCheck.maxTriangles": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "glTF asset check (Zovo Pro): warn when the default scene draws more triangles than this. 0 turns the budget off."
+        },
+        "modelViewer.assetCheck.maxDrawCalls": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "glTF asset check (Zovo Pro): warn when the default scene needs more draw calls (one per primitive on screen) than this. 0 turns the budget off."
         }
       }
     },

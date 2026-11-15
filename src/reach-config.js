@@ -21,6 +21,16 @@ module.exports = {
       "id": "turntable",
       "title": "Turntable export",
       "command": "modelViewer.turntableExport"
+    },
+    {
+      "id": "asset",
+      "title": "glTF asset check",
+      "command": "modelViewer.assetCheck"
+    },
+    {
+      "id": "overlay",
+      "title": "Overlay model",
+      "command": "modelViewer.overlayModel"
     }
   ],
   "cycle2b": {

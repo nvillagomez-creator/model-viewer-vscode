@@ -8,7 +8,8 @@ const { registerSupport, commandUris, showLinks } = require('./support');
 const { createPro } = require('./pro');
 const { createReach, currentSurface, runAs } = require('./reach');
 const reachConfig = require('./reach-config');
-const { SAVE_KINDS, PRINT_DEFAULTS, cleanPrefs } = require('./core/protocol');
+const { SAVE_KINDS, PRINT_DEFAULTS, cleanPrefs, mtlLibs } = require('./core/protocol');
+const AC = require('./core/assetcheck');
 
 const VIEW_TYPE = 'modelViewer.preview';
 let rating = { success() {}, failure() {} };
@@ -37,6 +38,53 @@ function settings() {
     background: c.get('background', 'theme'),
     upAxis: c.get('upAxis', 'auto'),
   };
+}
+/** PROVAL4: the budgets of the glTF asset check (settings modelViewer.assetCheck.*); 0 turns a budget off. */
+function assetBudgets() {
+  const c = vscode.workspace.getConfiguration('modelViewer');
+  const n = (k, d, max) => { const v = Number(c.get(k, d)); return Number.isFinite(v) && v >= 0 && v <= max ? Math.floor(v) : d; };
+  return { maxTextureSize: n('assetCheck.maxTextureSize', 4096, 65536) || 4096, maxTriangles: n('assetCheck.maxTriangles', 0, 1e9), maxDrawCalls: n('assetCheck.maxDrawCalls', 0, 1e6) };
+}
+const MODEL_EXTS = ['glb', 'gltf', 'stl', 'obj', 'ply', '3mf'];
+/** A file a model points to, relative to its folder: plain relative paths only (no scheme, no absolute path). */
+function relFile(dir, rel) {
+  if (typeof rel !== 'string' || !rel || rel.length > 1024 || /^[a-z][a-z0-9+.-]*:/i.test(rel) || rel.startsWith('/') || rel.startsWith('\\')) return null;
+  let r = rel;
+  try { r = decodeURIComponent(rel); } catch (e) { /* keep as written */ }
+  return vscode.Uri.joinPath(dir, ...r.replace(/\\/g, '/').split('/').filter(Boolean));
+}
+/** Bytes the host posts to the webview. readFile gives a Node Buffer in the extension host; postMessage serializes with
+ *  JSON.stringify, where Buffer.toJSON turns it into {type:'Buffer', data:[...]} (an empty array in the viewer). A plain
+ *  Uint8Array view on the same memory goes over as bytes. */
+const plainBytes = d => (d && Buffer.isBuffer(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : d);
+async function readOrNull(u) { try { return u ? plainBytes(await vscode.workspace.fs.readFile(u)) : null; } catch (e) { return null; } }
+/** PROVAL4 overlay: the files next to model B that it needs (glTF buffers and images, OBJ material and its textures),
+ *  read here so the webview can load B from any folder. Up to `budget` bytes in total. */
+async function overlayFiles(uri, fmt, data, budget) {
+  const dir = uri.with({ path: path.posix.dirname(uri.path) });
+  const names = new Set();
+  if (fmt === 'gltf' || (fmt === 'glb' && data[0] === 0x7b)) {
+    try {
+      const j = JSON.parse(Buffer.from(data).toString('utf8'));
+      for (const x of [...(Array.isArray(j.buffers) ? j.buffers : []), ...(Array.isArray(j.images) ? j.images : [])]) if (x && typeof x.uri === 'string' && !x.uri.startsWith('data:')) names.add(x.uri);
+    } catch (e) { /* the loader reports a broken file */ }
+  } else if (fmt === 'obj') {
+    const text = Buffer.from(data.subarray(0, 2e6)).toString('utf8');
+    for (const lib of mtlLibs(text).slice(0, 1)) {
+      names.add(lib);
+      const mtl = await readOrNull(relFile(dir, lib));
+      if (mtl) for (const m of Buffer.from(mtl).toString('utf8').matchAll(/^\s*(?:map_\w+|bump|disp|norm)\s+(?:-\S+\s+\S+\s+)*(.+?)\s*$/gim)) names.add(m[1]);
+    }
+  }
+  const files = {};
+  let total = 0;
+  for (const n of [...names].slice(0, 64)) {
+    const d = await readOrNull(relFile(dir, n));
+    if (!d || total + d.length > budget) continue;
+    total += d.length;
+    files[n] = d;
+  }
+  return files;
 }
 
 class ModelEditorProvider {
@@ -67,10 +115,56 @@ class ModelEditorProvider {
     let disposed = false;
     let counted = false; // one success per opened tab, for the rating prompt
     const post = m => (disposed ? Promise.resolve(false) : panel.webview.postMessage(m));
-    // Zovo Pro: features this tab may use without asking again (a free try covers one tab), and the running export.
-    const granted = new Set();
+    // Zovo Pro. PROVAL4 (HEXFIX1 rule): a free try never covers a tab. Every new run of a Pro tool asks the shared
+    // counter first (pro.allow), in any file, tab or session; only Zovo Pro skips that. An allowed run gets one ticket
+    // here, and the try is used when the run reports its result (proUsed), so Escape, cancel or an error use none.
+    // `shown` = tools whose result this tab shows now: Save of that result needs no new try.
+    const tickets = new Set();
+    const shown = new Set();
+    let assetReport = null; // the glTF asset check report this tab shows: { md, json }
     let job = null;
-    const postPro = () => { if (reach) reach.refresh(); return post({ type: 'pro', ...(pro ? pro.view() : { shown: false, pro: false, features: {} }), granted: [...granted], prefs: cleanPrefs(ctx.globalState.get(PREFS_KEY) || PRINT_DEFAULTS) }); };
+    const postPro = () => { if (reach) reach.refresh(); return post({ type: 'pro', ...(pro ? pro.view() : { shown: false, pro: false, features: {} }), prefs: cleanPrefs(ctx.globalState.get(PREFS_KEY) || PRINT_DEFAULTS) }); };
+    const fmtA = formatOf(name);
+    /** glTF asset check (Zovo Pro): reads the file and the files it points to, runs src/core/assetcheck.js here and
+     *  sends the report to the viewer, which shows it and then reports proUsed. */
+    const assetCheck = async () => {
+      if (fmtA !== 'glb' && fmtA !== 'gltf') { await post({ type: 'hint', text: `The glTF asset check reads .glb and .gltf files. ${name} is ${fmtA ? fmtA.toUpperCase() : 'another type'}. No free try was used.` }); return; }
+      if (!(await pro.allow('asset'))) { await postPro(); return; }
+      const stat = await vscode.workspace.fs.stat(uri);
+      const plan = sizePlan(stat.size, settings().maxFileMB);
+      if (!plan.load) { await post({ type: 'hint', text: plan.message + ' No free try was used.' }); return; }
+      await post({ type: 'assetBusy' });
+      let report;
+      try {
+        const data = await vscode.workspace.fs.readFile(uri);
+        report = await AC.checkAsset(data, { name, resolve: rel => readOrNull(relFile(folder, rel)), ...assetBudgets() });
+      } catch (e) {
+        await post({ type: 'assetFailed', message: `The asset check stopped: ${e && e.message ? e.message : e}. No free try was used.` });
+        return;
+      }
+      const md = AC.toMarkdown(report), json = AC.toJson(report);
+      tickets.add('asset');
+      assetReport = { md, json, pending: !pro.isPro() }; // Pro on: the viewer reports no proUsed, the report saves at once
+      await post({ type: 'assetReport', report, md, rows: AC.statRows(report), statusText: AC.STATUS_TEXT[report.status] });
+    };
+    /** Overlay a second model (Zovo Pro): the user picks model B; the viewer loads it next to this one and reports
+     *  proUsed once it is on screen. */
+    const overlay = async () => {
+      if (!(await pro.allow('overlay'))) { await postPro(); return; }
+      const picked = await vscode.window.showOpenDialog({ canSelectFiles: true, canSelectFolders: false, canSelectMany: false, defaultUri: folder, filters: { '3D models': MODEL_EXTS }, openLabel: 'Overlay This Model', title: `Model to overlay on ${name} (Zovo Pro)` });
+      if (!picked || !picked[0]) return;
+      const b = picked[0];
+      const bname = path.posix.basename(b.path);
+      const bfmt = formatOf(bname);
+      if (!bfmt) { await post({ type: 'hint', text: 'Pick a .glb, .gltf, .stl, .obj, .ply or .3mf file to overlay. No free try was used.' }); return; }
+      const stat = await vscode.workspace.fs.stat(b);
+      const plan = sizePlan(stat.size, settings().maxFileMB);
+      if (!plan.load) { await post({ type: 'hint', text: plan.message + ' No free try was used.' }); return; }
+      const data = plainBytes(await vscode.workspace.fs.readFile(b));
+      const files = await overlayFiles(b, bfmt, data, Math.max(0, plan.limitMB * 1048576 - data.length));
+      tickets.add('overlay');
+      await post({ type: 'overlayLoad', name: bname, format: bfmt, data, files });
+    };
     const turntable = async () => {
       if (job) { await post({ type: 'hint', text: 'A turntable export is already running.' }); return; }
       if (!(await pro.allow('turntable'))) { await postPro(); return; }
@@ -97,7 +191,9 @@ class ModelEditorProvider {
     const runTool = async (f) => {
       if (!pro) return;
       if (f === 'turntable') { await turntable(); return; }
-      if (granted.has(f) || await pro.allow(f)) await post({ type: 'zovoReachRun', feature: f });
+      if (f === 'asset') { await assetCheck(); await postPro(); return; }
+      if (f === 'overlay') { await overlay(); await postPro(); return; }
+      if (await pro.allow(f)) { tickets.add(f); await post({ type: 'zovoReachRun', feature: f }); }
       await postPro();
     };
     const tab = { uri, panel, runTool };
@@ -129,18 +225,24 @@ class ModelEditorProvider {
           if (!pro) return;
           const f = msg.feature;
           if (f === 'turntable') { await turntable(); return; }
-          if (granted.has(f) || await pro.allow(f)) await post({ type: 'proGo', feature: f });
+          if (f === 'asset') { await assetCheck(); await postPro(); return; }
+          if (f === 'overlay') { await overlay(); await postPro(); return; }
+          if (await pro.allow(f)) { tickets.add(f); await post({ type: 'proGo', feature: f }); }
           await postPro();
           return;
         }
         if (msg.type === 'proUsed') {
-          // print and section: the first run in this tab uses the try; the tab keeps the feature after that.
-          if (!pro || msg.feature === 'turntable' || granted.has(msg.feature)) return;
-          granted.add(msg.feature);
+          // PROVAL4: one try per allowed run (its ticket). A run the host did not allow (no ticket) counts nothing and
+          // unlocks nothing; the next run asks again.
+          if (!pro || msg.feature === 'turntable' || !tickets.has(msg.feature)) return;
+          tickets.delete(msg.feature);
+          shown.add(msg.feature);
+          if (msg.feature === 'asset' && assetReport) assetReport.pending = false;
           await pro.use(msg.feature);
           await postPro();
           return;
         }
+        if (msg.type === 'proClosed') { shown.delete(msg.feature); return; }
         if (msg.type === 'proCmd') {
           if (!pro) return;
           if (msg.cmd === 'getPro') await pro.license.getPro('panel'); // CARD2: the webview Pro section is a panel surface
@@ -152,9 +254,12 @@ class ModelEditorProvider {
         }
         if (msg.type === 'printPrefs') { await ctx.globalState.update(PREFS_KEY, cleanPrefs({ ...(ctx.globalState.get(PREFS_KEY) || PRINT_DEFAULTS), ...msg.prefs })); return; }
         if (msg.type === 'saveText') {
-          // Only after the feature ran in this tab (the webview shows Save only then).
-          const feature = msg.kind === 'section-svg' ? 'section' : 'print';
-          if (!pro || (!granted.has(feature) && !pro.isPro())) return;
+          // Only a result this tab shows (the webview shows Save only then). The asset check report is saved from the
+          // host's own copy.
+          const feature = SAVE_KINDS[msg.kind].feature;
+          if (!pro || (!shown.has(feature) && !pro.isPro())) return;
+          if (feature === 'asset' && (!assetReport || assetReport.pending)) return;
+          const text = feature === 'asset' ? (msg.kind === 'asset-json' ? assetReport.json : assetReport.md) : msg.text;
           const k = SAVE_KINDS[msg.kind];
           const base = name.replace(/\.[^.]+$/, '');
           const target = await vscode.window.showSaveDialog({
@@ -162,7 +267,7 @@ class ModelEditorProvider {
           });
           if (!target) return;
           if (target.toString() === uri.toString()) { await post({ type: 'error', message: 'The model file is never overwritten. Choose another name.', soft: true }); return; }
-          await vscode.workspace.fs.writeFile(target, Buffer.from(msg.text, 'utf8'));
+          await vscode.workspace.fs.writeFile(target, Buffer.from(text, 'utf8'));
           await post({ type: 'hint', text: `Saved ${target.scheme === 'file' ? target.fsPath : target.toString()}` });
           return;
         }
@@ -206,7 +311,7 @@ class ModelEditorProvider {
         if (msg.type === 'needBytes') {
           const stat = await vscode.workspace.fs.stat(uri);
           if (!sizePlan(stat.size, settings().maxFileMB).load) return;
-          const data = await vscode.workspace.fs.readFile(uri);
+          const data = plainBytes(await vscode.workspace.fs.readFile(uri)); // PROVAL4: bytes, not a JSON Buffer
           await post({ type: 'bytes', data });
           return;
         }
@@ -237,7 +342,7 @@ class ModelEditorProvider {
   }
 }
 
-const TOOL_TITLES = { print: 'Print check', section: 'Section view', turntable: 'Turntable export' };
+const TOOL_TITLES = { print: 'Print check', section: 'Section view', turntable: 'Turntable export', asset: 'glTF asset check', overlay: 'Overlay model' };
 /** Runs a Pro tool: in the tab of the clicked file (opened first if needed), else in the active STL Viewer tab. */
 async function proTool(f, uri) {
   const surface = currentSurface();
@@ -256,7 +361,7 @@ async function proTool(f, uri) {
 function activate(context) {
   rating = createRatingPrompt({ vscode, context, extensionId: 'zovo.3d-model-viewer', section: 'modelViewer', name: 'STL Viewer' });
   registerSupport({ vscode, context, prefix: 'modelViewer', selfId: 'zovo.3d-model-viewer' });
-  // Zovo Pro (print check, section view, turntable export). Reads local caches only: no network on start.
+  // Zovo Pro (print check, section view, turntable export, glTF asset check, overlay model). Reads local caches only: no network on start.
   pro = createPro({ vscode, context });
   reach = createReach({ vscode, context, ...reachConfig, licensed: () => pro.isPro(), shown: () => pro.shown() });
   reach.registerCtx();
@@ -276,6 +381,8 @@ function activate(context) {
     vscode.commands.registerCommand('modelViewer.printCheck', reach.wrap(uri => proTool('print', uri))),
     vscode.commands.registerCommand('modelViewer.sectionView', reach.wrap(uri => proTool('section', uri))),
     vscode.commands.registerCommand('modelViewer.turntableExport', reach.wrap(uri => proTool('turntable', uri))),
+    vscode.commands.registerCommand('modelViewer.assetCheck', reach.wrap(uri => proTool('asset', uri))),
+    vscode.commands.registerCommand('modelViewer.overlayModel', reach.wrap(uri => proTool('overlay', uri))),
     vscode.commands.registerCommand('modelViewer.openWith', async uri => {
       const target = uri || (vscode.window.activeTextEditor && vscode.window.activeTextEditor.document.uri);
       if (target) await vscode.commands.executeCommand('vscode.openWith', target, VIEW_TYPE);
