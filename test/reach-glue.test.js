@@ -230,7 +230,9 @@ if (st.status) {
     win.answer = (list) => list[0];
     await vscode.cmds.get(`${cfg.prefix}.zovoStatus`)();
     const pick = win.picks.pop();
-    assert.equal(pick.list[0].description, '0 tries left');
+    // EXP3 (CONV6 pattern): "PRO" first in the description, $(lock) before the label after the free try
+    assert.equal(pick.list[0].description, 'PRO \u00b7 0 tries left');
+    assert.equal(pick.list[0].label, '$(lock) ' + t.title);
     assert.equal(pick.list[pick.list.length - 1].label, 'Get Zovo Pro');
     assert.equal(seen.surface, 'status');
     assert.equal(vscode.ran.filter((c) => c.id === t.command).pop().args[0].path, t.folder ? '/w' : '/w/a.bin');

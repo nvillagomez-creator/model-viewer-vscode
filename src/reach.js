@@ -42,7 +42,9 @@ const CSS = '.zovo-reach1{display:inline-flex;flex-wrap:wrap;align-items:center;
   + '.zovo-reach1 a{color:var(--vscode-textLink-foreground);text-decoration:none;padding:0 5px;border:1px solid var(--vscode-widget-border,var(--vscode-panel-border,transparent));border-radius:3px;white-space:nowrap}'
   + '.zovo-reach1 a:hover,.zovo-reach1 a:focus{text-decoration:underline}'
   + '.zovo-reach1 small{opacity:.75;font-size:10px}'
-  + '.zovo-reach1-close{background:none;border:0;color:var(--vscode-descriptionForeground);cursor:pointer;padding:0 3px;font-size:13px;line-height:16px}';
+  + '.zovo-reach1-close{background:none;border:0;color:var(--vscode-descriptionForeground);cursor:pointer;padding:0 3px;font-size:13px;line-height:16px}'
+  // EXP3 (CONV6 pattern): the PRO mark on each Pro tool link and the lock mark after its free try (license/reach1.js).
+  + reach1.USED_CSS;
 
 // Browser side: keeps the row inside the toolbar (slot) when the viewer redraws it, binds the close button with the
 // module's bindToolbarRow, and tells the extension host so the row stays closed in other viewers of this session.
@@ -183,7 +185,8 @@ function createReach(o) {
     async function pick() {
       const uri = activeUri();
       const left = tries();
-      const items = tools.map((t) => ({ label: t.title, description: reach1.triesLabel(left[t.id]), tool: t }));
+      // EXP3 (CONV6 pattern): "PRO" on each tool row, $(lock) after its free try (no lock for a Pro user).
+      const items = tools.map((t) => reach1.pickItem({ label: t.title, description: reach1.triesLabel(left[t.id]), tool: t }, licensed() ? undefined : left[t.id]));
       items.push({ label: 'Get Zovo Pro', description: 'pay once, for the Pro tools in every Zovo extension', buy: true });
       if (typeof w.showQuickPick !== 'function') return undefined;
       const p = await w.showQuickPick(items, { title: `Zovo Pro tools (${s.name})`, placeHolder: 'Pick a Pro tool to run on this file' });

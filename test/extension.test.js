@@ -241,9 +241,11 @@ test('pro: print check uses its one try; the next run asks again, in the same ta
   assert.match(modal[0], /Print check is part of Zovo Pro/);
   assert.match(modal[1].detail, /You used the free try of Print check on this computer\./);
   assert.match(modal[1].detail, /USD 19 once/);
-  assert.match(modal[1].detail, /stays free/);
+  assert.match(modal[1].detail, /Free features stay free\. USD 19 once funds the Pro tools\./); // EXP3: CONV6 maker note
+  assert.match(modal[1].detail, /You opened \d+ files? with STL Viewer\. Only this computer keeps that count\./); // EXP3: local count
   // CARDROLL2 card1: [Pay by card (USD 19)] [Get Zovo Pro with GitHub Sponsors] [Pay with PayPal] [Enter a key] (card_buy_url set)
-  assert.deepEqual(modal.slice(2), ['Pay by card (USD 19)', 'Get Zovo Pro with GitHub Sponsors', 'Pay with PayPal', 'Enter a key', 'Not now (tell us why)']); // offer module: Not now last
+  // EXP3 (SPON1 order): GitHub Sponsors first, the card button second, See details third, Not now last
+  assert.deepEqual(modal.slice(2), ['Pay with GitHub Sponsors (USD 19 once)', 'Pay USD 19 by card', 'See details', 'Pay with PayPal', 'Enter a key', 'Not now (tell us why)']);
   assert.match(modal[1].detail, /Section view: 0 of 1 free try used/); // TRIES3: toolId, the other tools with their tries
   assert.match(modal[1].detail, /Turntable export: 0 of 1 free try used/);
   // the other tools still have their own tries
@@ -363,7 +365,8 @@ test('reach1: the toolbar link starts print check in the active tab; the row sho
   f.panel.active = true;
   const html = f.panel.webview.html.replace(/\\u003c/g, '<').replace(/\\"/g, '"'); // the row sits as a JSON string in the boot script
   assert.match(html, /zovo-reach1/);
-  assert.match(html, /Print check <small>1 free try<\/small>/);
+  // EXP3 (CONV6 pattern): a PRO mark on the tool link, no lock before the free try
+  assert.match(html, /Print check<span class="zovo-reach1-pro" aria-hidden="true">PRO<\/span> <small>1 free try<\/small>/);
   assert.ok(html.includes('command:modelViewer.printCheck?' + encodeURIComponent(JSON.stringify([{ surface: 'toolbar' }]))));
   await vscodeMock.commands.fns['modelViewer.printCheck']({ surface: 'toolbar' });
   assert.equal(last(f, 'zovoReachRun').feature, 'print');
@@ -371,7 +374,8 @@ test('reach1: the toolbar link starts print check in the active tab; the row sho
   await f.send({ type: 'proAsk', feature: 'print' });
   await f.send({ type: 'proUsed', feature: 'print' });
   assert.equal(ctx.globalState.data.get('modelViewer.proTrial').print, 1);
-  assert.match(last(f, 'zovoReach1').html, /Print check <small>0 tries left<\/small>/);
+  // EXP3: after the free try, the PRO mark and the lock mark
+  assert.match(last(f, 'zovoReach1').html, /Print check<span class="zovo-reach1-pro" aria-hidden="true">PRO<\/span><span class="zovo-reach1-lock"[^>]*><svg[^]*?<\/svg><\/span> <small>0 tries left<\/small>/);
   f.panel.active = false;
 });
 

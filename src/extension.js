@@ -103,6 +103,9 @@ class ModelEditorProvider {
     // Command links are limited to the two support commands and the settings page (footer "Hide" link).
     panel.webview.options = { enableScripts: true, localResourceRoots: roots, enableCommandUris: [...new Set([...commandUris('modelViewer'), ...(reach ? reach.commandIds() : [])])] };
     const reachSub = reach ? reach.attach(panel.webview) : null;
+    // EXP3 (CONV6 T7): the local count of the files opened with the viewer, for the Pro panel's maker note. A count and
+    // short hashes in globalState only; nothing shows.
+    try { if (pro && pro.license && typeof pro.license.noteOpen === 'function') pro.license.noteOpen(uri); } catch (e) { /* optional */ }
     const name = path.posix.basename(uri.path);
     panel.webview.html = buildHtml({
       cspSource: panel.webview.cspSource,

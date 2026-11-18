@@ -14,6 +14,15 @@ export function setupPro(c) {
   const view = { shown: false, pro: false, features: {}, prefs: { material: 'PLA', infill: 15, wall: 0.8, diameter: 1.75, pricePerKg: 20, unit: 'mm' } };
   const waiting = {}; // feature -> function to run when the host says go
   const badge = () => h('span', { class: 'pro-badge', text: 'PRO' });
+  // EXP3 (CONV6 pattern): a lock mark in the PRO badge once the free try of the tool is used (no lock for a Pro user).
+  const LOCK = '<svg class="pro-lock" width="8" height="9" viewBox="0 0 9 10" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 4V3a2.5 2.5 0 0 1 5 0v1h1v6H1V4h1zm1 0h3V3a1.5 1.5 0 0 0-3 0v1z"/></svg>';
+  const triedOut = (f) => !view.pro && !!view.features[f] && view.features[f].left === 0;
+  function markBadge(b, f) {
+    if (!b) return;
+    const out = triedOut(f);
+    b.classList.toggle('pro-locked', out);
+    if (out) b.innerHTML = 'PRO' + LOCK; else b.textContent = 'PRO';
+  }
 
   // ---------- shared ----------
   // PROVAL4 (HEXFIX1 rule): a free try never unlocks a tool for this tab. Every new run asks the host, which checks
@@ -595,13 +604,13 @@ export function setupPro(c) {
     print.el.hidden = !show;
     asset.el.hidden = !(show || asset.report) || !asset.applies();
     const lab = f => (view.features[f] && view.features[f].label) || '';
-    const set = (btn, f) => { const b = btn.querySelector('.pro-badge'); if (!b) return; b.hidden = allowedHere(f); b.textContent = 'PRO'; b.title = lab(f) || 'Zovo Pro'; };
+    const set = (btn, f) => { const b = btn.querySelector('.pro-badge'); if (!b) return; b.hidden = allowedHere(f); markBadge(b, f); b.title = lab(f) || 'Zovo Pro'; };
     set(ui.sectionBtn, 'section'); set(ui.turnBtn, 'turntable'); set(ui.overlayBtn, 'overlay');
     const ab = asset.el.querySelector('h2 .pro-badge');
-    if (ab) { ab.hidden = view.pro; ab.title = lab('asset'); }
+    if (ab) { ab.hidden = view.pro; markBadge(ab, 'asset'); ab.title = lab('asset'); }
     if (!asset.report && !asset.busy) asset.intro();
     const pb = print.el.querySelector('h2 .pro-badge');
-    if (pb) { pb.hidden = allowedHere('print'); pb.title = lab('print'); }
+    if (pb) { pb.hidden = allowedHere('print'); markBadge(pb, 'print'); pb.title = lab('print'); }
     if (!print.result && !print.running) print.intro();
   }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.10 (2026-11-18)
+
+- Each Pro tool now has a small "PRO" mark where you use it: in the Pro tools row, on the Section, Turntable and Overlay buttons, on the print check and glTF asset check panels, and in the status bar Pro tools list. After you use its free try, it also has a lock mark.
+- The Zovo Pro window after the free try has a new button order: "Pay with GitHub Sponsors (USD 19 once)" first, the card button second, "See details" third. The price and the tier are the same.
+- The Zovo Pro window now says "Free features stay free. USD 19 once funds the Pro tools." It also says how many files you opened with STL Viewer. Only this computer keeps that count. Nothing is sent.
+- No price change. Each Pro tool still has 1 free try. Nothing shows when a file opens. The Zovo Pro window opens only after you click a Pro tool.
+
 ## 0.2.9 (2026-11-15)
 
 - New Pro tool: glTF asset check. It checks a .glb or .gltf file before you ship it, with our own rules: structure and required fields, references, buffer and accessor ranges, accessor min/max against the data, index ranges, normals, degenerate triangles, missing, large and non-power-of-two textures, and unused nodes, meshes and materials. The report lists errors, warnings and notes with where they are, plus draw calls, triangles, texture memory and bytes by part. Copy it, or save it as Markdown or JSON. Budgets are in the new `modelViewer.assetCheck.*` settings.

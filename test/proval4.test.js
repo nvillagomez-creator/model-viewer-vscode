@@ -488,13 +488,13 @@ test('wiring: commands, palette, Explorer and title menus, the Pro tools row, th
   const lc = require('../src/license/config.js');
   assert.equal(lc.pro_info.triesKey, 'modelViewer.proTrial');
   assert.deepEqual(lc.pro_info.tools.map((t) => [t.id, t.title]), cfg.tools.map((t) => [t.id, t.title]));
-  assert.equal(require('../src/license/index.js').MODULE_VERSION, '2026-11-15.tries1');
+  assert.equal(require('../src/license/index.js').MODULE_VERSION, '2026-11-18.spon1'); // EXP3 // EXP3 // EXP3
   // the Pro tools row shows the new tools with their free try
   const ctx = ctxOf(); ext.activate(ctx);
   const reach = require('../src/reach.js').createReach({ vscode: vscodeMock, context: ctx, ...cfg, licensed: () => false, shown: () => true });
   const html = reach.headHtml('n').replace(/\\u003c/g, '<').replace(/\\"/g, '"');
-  assert.match(html, /glTF asset check <small>1 free try<\/small>/);
-  assert.match(html, /Overlay model <small>1 free try<\/small>/);
+  assert.match(html, /glTF asset check<span class="zovo-reach1-pro" aria-hidden="true">PRO<\/span> <small>1 free try<\/small>/); // EXP3: PRO mark
+  assert.match(html, /Overlay model<span class="zovo-reach1-pro" aria-hidden="true">PRO<\/span> <small>1 free try<\/small>/); // EXP3: PRO mark
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.match(readme, /glTF asset check/);
   assert.match(readme, /Overlay model/);
