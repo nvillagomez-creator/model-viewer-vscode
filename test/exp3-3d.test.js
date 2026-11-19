@@ -1,6 +1,6 @@
 'use strict';
 // EXP3 (wave18, 18 Nov 2026): the CONV6 pattern and the SPON1 panel order in this listing. No network, no browser.
-// - the Pro panel (module 2026-11-18.spon1): GitHub Sponsors first (/gh/ link, panel tag), the card button second,
+// - the Pro panel (module 2026-11-19.trial2): GitHub Sponsors first (/gh/ link, panel tag), the card button second,
 //   See details third; the maker note with the local count of opened files;
 // - the wiring: noteOpen when the viewer opens a file, the pick marks, the row CSS with the marks, the product name.
 const test = require('node:test');
@@ -39,8 +39,8 @@ const stub = () => ({ id: 'github-sponsors', ready: Promise.resolve(), isPro: ()
 const mk = (f) => IDX.createLicense({ vscode: f.vscode, context: f.context, sku: LISTING + '-pro', name: 'Zovo', product: PRODUCT, commandPrefix: 'x', rails: [stub()], sharedFile: '', returnDelayMs: 0 });
 const uri = (p) => ({ scheme: 'file', path: p, fsPath: p, toString: () => 'file://' + p });
 
-test('exp3: module 2026-11-18.spon1, listing tag from config.js, same price', () => {
-  assert.equal(IDX.MODULE_VERSION, '2026-11-18.spon1');
+test('exp3: module 2026-11-19.trial2, listing tag from config.js, same price', () => {
+  assert.equal(IDX.MODULE_VERSION, '2026-11-19.trial2');
   assert.equal(require('../src/license/config.js').listing, LISTING);
   assert.equal(require('../src/license/config.js').card_buy_url, 'https://license.zovo.one/buy/zovo-pro');
   assert.deepEqual(IDX.PRICE, { one: 19, team: 59, seats: 5 });
