@@ -488,7 +488,7 @@ test('wiring: commands, palette, Explorer and title menus, the Pro tools row, th
   const lc = require('../src/license/config.js');
   assert.equal(lc.pro_info.triesKey, 'modelViewer.proTrial');
   assert.deepEqual(lc.pro_info.tools.map((t) => [t.id, t.title]), cfg.tools.map((t) => [t.id, t.title]));
-  assert.equal(require('../src/license/index.js').MODULE_VERSION, '2026-11-20.conv8'); // EXP3 // EXP3 // EXP3
+  assert.equal(require('../src/license/index.js').MODULE_VERSION, '2026-11-20.conv8b'); // EXP3 // EXP3 // EXP3
   // the Pro tools row shows the new tools with their free try
   const ctx = ctxOf(); ext.activate(ctx);
   const reach = require('../src/reach.js').createReach({ vscode: vscodeMock, context: ctx, ...cfg, licensed: () => false, shown: () => true });
