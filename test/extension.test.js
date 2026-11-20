@@ -245,7 +245,7 @@ test('pro: print check uses its one try; the next run asks again, in the same ta
   assert.match(modal[1].detail, /You opened \d+ files? with STL Viewer\. Only this computer keeps that count\./); // EXP3: local count
   // CARDROLL2 card1: [Pay by card (USD 19)] [Get Zovo Pro with GitHub Sponsors] [Pay with PayPal] [Enter a key] (card_buy_url set)
   // EXP3 (SPON1 order): GitHub Sponsors first, the card button second, See details third, Not now last
-  assert.deepEqual(modal.slice(2), ['Pay with GitHub Sponsors (USD 19 once)', 'Pay USD 19 by card', 'See details', 'Pay with PayPal', 'Enter a key', 'Not now (tell us why)']);
+  assert.deepEqual(modal.slice(2), ['Pay USD 19 by card', 'Pay with GitHub Sponsors (USD 19 once)', 'See details', 'Pay with PayPal', 'Enter a key', 'Not now (tell us why)']);
   assert.match(modal[1].detail, /Section view: 0 of 1 free try used/); // TRIES3: toolId, the other tools with their tries
   assert.match(modal[1].detail, /Turntable export: 0 of 1 free try used/);
   // the other tools still have their own tries

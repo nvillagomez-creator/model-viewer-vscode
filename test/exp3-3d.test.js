@@ -1,6 +1,6 @@
 'use strict';
 // EXP3 (wave18, 18 Nov 2026): the CONV6 pattern and the SPON1 panel order in this listing. No network, no browser.
-// - the Pro panel (module 2026-11-19.trial2): GitHub Sponsors first (/gh/ link, panel tag), the card button second,
+// - the Pro panel (module 2026-11-20.conv8): GitHub Sponsors first (/gh/ link, panel tag), the card button second,
 //   See details third; the maker note with the local count of opened files;
 // - the wiring: noteOpen when the viewer opens a file, the pick marks, the row CSS with the marks, the product name.
 const test = require('node:test');
@@ -39,15 +39,15 @@ const stub = () => ({ id: 'github-sponsors', ready: Promise.resolve(), isPro: ()
 const mk = (f) => IDX.createLicense({ vscode: f.vscode, context: f.context, sku: LISTING + '-pro', name: 'Zovo', product: PRODUCT, commandPrefix: 'x', rails: [stub()], sharedFile: '', returnDelayMs: 0 });
 const uri = (p) => ({ scheme: 'file', path: p, fsPath: p, toString: () => 'file://' + p });
 
-test('exp3: module 2026-11-19.trial2, listing tag from config.js, same price', () => {
-  assert.equal(IDX.MODULE_VERSION, '2026-11-19.trial2');
+test('exp3: module 2026-11-20.conv8, listing tag from config.js, same price', () => {
+  assert.equal(IDX.MODULE_VERSION, '2026-11-20.conv8');
   assert.equal(require('../src/license/config.js').listing, LISTING);
   assert.equal(require('../src/license/config.js').card_buy_url, 'https://license.zovo.one/buy/zovo-pro');
   assert.deepEqual(IDX.PRICE, { one: 19, team: 59, seats: 5 });
 });
 
-test('exp3: Pro panel order, Sponsors first; each button opens 1 tagged URL; maker note with the local count', async () => {
-  const want = ['Pay with GitHub Sponsors (USD 19 once)', 'Pay USD 19 by card', 'See details', 'Pay with PayPal', 'Enter a key', 'Not now (tell us why)'];
+test('exp3: Pro panel order, card first (CONV8); each button opens 1 tagged URL; maker note with the local count', async () => {
+  const want = ['Pay USD 19 by card', 'Pay with GitHub Sponsors (USD 19 once)', 'See details', 'Pay with PayPal', 'Enter a key', 'Not now (tell us why)'];
   const urls = {};
   for (const b of want.slice(0, 3)) {
     const f = fake(b);
@@ -64,8 +64,8 @@ test('exp3: Pro panel order, Sponsors first; each button opens 1 tagged URL; mak
     assert.equal(f.log.opened.length, 1, b + ': ' + f.log.opened.join(' '));
     urls[b] = decodeURIComponent(f.log.opened[0]);
   }
-  assert.match(urls[want[0]], new RegExp(`^https://license\\.zovo\\.one/gh/zovo-pro\\?client_reference_id=[^&]+_panel_${LISTING}(&|$)`));
-  assert.match(urls[want[1]], new RegExp(`^https://license\\.zovo\\.one/pay/zovo-pro\\?client_reference_id=[^&]+_panel_${LISTING}(&|$)`));
+  assert.match(urls[want[0]], new RegExp(`^https://license\\.zovo\\.one/pay/zovo-pro\\?client_reference_id=[^&]+_panel_${LISTING}(&|$)`));
+  assert.match(urls[want[1]], new RegExp(`^https://license\\.zovo\\.one/gh/zovo-pro\\?client_reference_id=[^&]+_panel_${LISTING}(&|$)`));
   assert.match(urls[want[2]], /^https:\/\/license\.zovo\.one\/buy\/zovo-pro/);
   for (const u of Object.values(urls)) assert.ok(!/stripe\.com|github\.com/.test(u), u);
 });
