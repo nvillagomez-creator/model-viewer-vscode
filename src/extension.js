@@ -362,7 +362,7 @@ async function proTool(f, uri) {
 }
 
 function activate(context) {
-  rating = createRatingPrompt({ vscode, context, extensionId: 'zovo.3d-model-viewer', section: 'modelViewer', name: 'STL Viewer' });
+  rating = createRatingPrompt({ vscode, context, extensionId: 'zovo.3d-model-viewer', section: 'modelViewer', name: 'STL Viewer', policy: 'reach2' }); // RATE7: ask once, after 3 good uses on 2 days, never after a Pro panel
   registerSupport({ vscode, context, prefix: 'modelViewer', selfId: 'zovo.3d-model-viewer' });
   // Zovo Pro (print check, section view, turntable export, glTF asset check, overlay model). Reads local caches only: no network on start.
   pro = createPro({ vscode, context });

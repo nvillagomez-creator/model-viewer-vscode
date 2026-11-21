@@ -1,8 +1,8 @@
 {
   "name": "3d-model-viewer",
-  "displayName": "STL Viewer, OBJ Viewer, GLB & glTF Viewer",
-  "description": "STL viewer, OBJ viewer, GLB viewer and glTF viewer for 3D models in VS Code. Also opens PLY and 3MF, with wireframe, glTF animations, a scene tree, model stats, point-to-point measuring and PNG screenshots, all offline.",
-  "version": "0.2.12",
+  "displayName": "STL Viewer & 3D Viewer (OBJ, GLB, glTF, 3D Model Viewer, PLY)",
+  "description": "STL viewer and 3D viewer for VS Code: a 3D model viewer, OBJ viewer, GLB viewer and glTF viewer. Also opens PLY and 3MF, with wireframe, glTF animations, a scene tree, model stats, point-to-point measuring and PNG screenshots, all offline.",
+  "version": "0.2.13",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",
@@ -20,15 +20,15 @@
   ],
   "keywords": [
     "stl viewer",
+    "3d viewer",
+    "3d model viewer",
     "obj viewer",
     "gltf viewer",
     "glb viewer",
-    "3d model viewer",
     "ply viewer",
     "3mf viewer",
     "stl preview",
     "point cloud viewer",
-    "3d viewer",
     "3d model",
     "model viewer",
     "stl",
@@ -526,7 +526,7 @@
         "modelViewer.askForRating": {
           "type": "boolean",
           "default": true,
-          "description": "Ask for a rating after models opened without an error in 2 sessions at least 4 hours apart, a few seconds after a model is on screen. \"Later\" asks one more time after 7 days, \"No thanks\" never asks again. It never asks after an error or more than 2 times. In Cursor, Windsurf and VSCodium \"Rate it\" opens Open VSX. Nothing is sent anywhere."
+          "description": "Ask for a rating one time, after 3 files opened without an error on 2 different days. It never asks after an error or after the Zovo Pro window. \"Rate it\" opens the review page (the Marketplace in VS Code, Open VSX in Cursor, Windsurf and VSCodium). Nothing is sent anywhere."
         },
         "modelViewer.showSupportLinks": {
           "type": "boolean",

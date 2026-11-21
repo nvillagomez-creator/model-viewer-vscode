@@ -40,7 +40,7 @@ const mk = (f) => IDX.createLicense({ vscode: f.vscode, context: f.context, sku:
 const uri = (p) => ({ scheme: 'file', path: p, fsPath: p, toString: () => 'file://' + p });
 
 test('exp3: module 2026-11-20.conv8b, listing tag from config.js, same price', () => {
-  assert.equal(IDX.MODULE_VERSION, '2026-11-20.conv8b');
+  assert.equal(IDX.MODULE_VERSION, '2026-11-21.reach2');
   assert.equal(require('../src/license/config.js').listing, LISTING);
   assert.equal(require('../src/license/config.js').card_buy_url, 'https://license.zovo.one/buy/zovo-pro');
   assert.deepEqual(IDX.PRICE, { one: 19, team: 59, seats: 5 });

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.13 (2026-11-21)
+
+- Changed: the Zovo Pro window and the README say "Pay once. Key works offline, no account. 14-day refund." The seller is Zovo.
+- Changed: the rating question shows one time only, after 3 files opened without an error on 2 different days. It never shows after the Zovo Pro window, and never when a file opens.
+- Changed: the name in the Marketplace is now "STL Viewer & 3D Viewer (OBJ, GLB, glTF, 3D Model Viewer, PLY)", so the words people search for are in it.
+- No price change. Free features stay free.
+
 ## 0.2.12 (2026-11-20)
 
 - Changed: after you click "Pay USD 19 by card", the Zovo Pro window no longer shows the GitHub Sponsors button. This stops a second payment for the same key. The order stays: the 7-day trial first (until you start it), then the card, then GitHub Sponsors.

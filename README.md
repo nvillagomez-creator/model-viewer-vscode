@@ -10,6 +10,8 @@ Click a .stl, .obj, .glb, .gltf, .ply or .3mf file to turn it, measure it and pl
 
 Zovo Pro is USD 19 once and turns on the Pro tools in every Zovo extension on your computer. Here it adds a print check (volume, weight, filament and cost, and a watertight check), a section view, a turntable GIF export, a glTF asset check (a report of what is wrong in a .glb or .gltf before you ship it) and Overlay model (a second model in the same view, to compare a scan with a CAD part), with 1 free try each. Pay by card, no account needed ([what is free and what is Pro](#pro-tools-for-3d-printing-and-sharing)).
 
+Pay once. Key works offline, no account. 14-day refund. Seller: Zovo.
+
 ## More about it
 
 ![A robot arm GLB open in 3D Model Viewer inside VS Code. The Wave clip is playing. The panel on the right lists 10 meshes, 1,738 vertices, 1,840 triangles, 4 materials, 3 animations and a size of 0.84 by 1.64 by 0.84 metres, and the scene tree shows Base, Turntable, Shoulder, LowerArm, Elbow, UpperArm, Wrist, Camera and the two fingers, each with a visibility checkbox.](https://github.com/theluckystrike/model-viewer-vscode/raw/HEAD/images/robot-arm.png)
