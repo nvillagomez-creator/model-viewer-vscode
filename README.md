@@ -140,23 +140,28 @@ Zovo Pro is USD 19 once, by card, on GitHub Sponsors (the ["$19 one time" tier](
 
 - "Pay by card (USD 19)" (the first button in the Pro panel, or the command "Zovo Pro: Pay for Zovo Pro by card (USD 19)") opens a card checkout in your browser; no GitHub account is needed. After you pay, the page shows your license key, which starts with `ZOVO1.`. Paste it with "Zovo Pro: Enter Zovo Pro license key".
 - The footer link "Zovo Pro, USD 19", "Get Zovo Pro" in the panel and the command "Zovo Pro: Get Zovo Pro" open one short list: Pay by card (no account) first, then GitHub Sponsors, PayPal and Enter a key. VS Code asks once before it opens the checkout page; choose Open.
-- "GitHub Sponsors" in that list (or "Get Zovo Pro with GitHub Sponsors" in the Pro panel) opens the Zovo Pro tier on GitHub Sponsors in your browser.
-- Then run "Zovo Pro: I already paid: unlock with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? If you bought it before, this is all you need. The Obsidian plugin tiers on the same page do not include Zovo Pro.
+- "GitHub Sponsors" in that list (or "Get Zovo Pro with GitHub Sponsors" in the Pro panel) opens the Zovo Pro tier on GitHub Sponsors in your browser. Then run "Zovo Pro: I already paid: activate with GitHub Sponsors". VS Code asks you to sign in with GitHub, and the viewer asks GitHub one question: has this account bought the Zovo Pro tier? If you bought it before, this is all you need. The Obsidian plugin tiers on the same page do not include Zovo Pro.
 - No GitHub account? Send USD 19 to [paypal.com/paypalme/najzzz/19](https://www.paypal.com/paypalme/najzzz/19) with "Zovo Pro" in the note, and you get a license key by email within a day.
 - If you got a license key (it starts with ZOVO1.), paste it with "Zovo Pro: Enter Zovo Pro license key". Turn Pro on once: the other Zovo extensions on the same computer read it from `~/.zovo/pro.json` (readable only by you; the key, or your GitHub login and tier, never a token) and are Pro too, with no second sign-in or paste. The key is checked on your computer and kept in VS Code's secret storage.
-- "Zovo Pro: Remove Zovo Pro from this editor" removes it.
+
+"Zovo Pro: Remove Zovo Pro from this editor" removes it.
 
 Nothing about Pro shows up on its own: there is no popup when a file opens, no counter and no reminder. A Pro tool explains itself only when you click it after its free try. `modelViewer.showProFeatures: false` hides the Pro tools.
 
 ## Privacy and safety
 
-The extension has no telemetry and makes no network calls, except one call to GitHub when you choose "Zovo Pro: I already paid: unlock with GitHub Sponsors" (a monthly sponsor gets one silent recheck every 30 days). A license key is checked on your computer. "Get Zovo Pro, USD 19" opens a page in your browser. The model file is never written. The extension writes only the files you save: the Screenshot PNG, and with Pro the print check report, the section SVG, the turntable GIF or PNG frames and the asset check report. Overlay model only reads the model you pick and the files next to it. After you turn on Zovo Pro it also writes `~/.zovo/pro.json`, so your other Zovo extensions are Pro too. The webview runs under a strict Content Security Policy with no remote sources, and names from the file are shown as plain text. Sibling files (`.bin`, `.mtl`, textures) load only from the model folder and the open workspace folders.
+The extension has no telemetry and makes no network calls, except one call to GitHub when you choose "Zovo Pro: I already paid: activate with GitHub Sponsors" (a monthly sponsor gets one silent recheck every 30 days). A license key is checked on your computer. "Get Zovo Pro, USD 19" opens a page in your browser. The model file is never written. The extension writes only the files you save: the Screenshot PNG, and with Pro the print check report, the section SVG, the turntable GIF or PNG frames and the asset check report. Overlay model only reads the model you pick and the files next to it. After you turn on Zovo Pro it also writes `~/.zovo/pro.json`, so your other Zovo extensions are Pro too. The webview runs under a strict Content Security Policy with no remote sources, and names from the file are shown as plain text. Sibling files (`.bin`, `.mtl`, textures) load only from the model folder and the open workspace folders.
 
 ## Limits
+
+### Files and formats
 
 - It does not open FBX, DAE, USD, STEP, IGES or glTF 1.0 files.
 - Draco and meshopt compressed glTF and KTX2 textures are not decoded yet. The message names the missing extension.
 - The whole file is read into memory and parsed in the viewer, so the default limit is 1 GB. Files over the limit show the message and are never read. Very large meshes can take several seconds to appear.
+
+### Fit, measure and print tools
+
 - Fit uses the pose on screen, so an animated model can move out of the frame during a clip. Press F again.
 - Measure picks the nearest visible surface. On point clouds it snaps to the nearest point within a small radius.
 - The print check and the section view read the visible meshes in their rest pose, up to 3 million triangles. Hide parts in the scene tree to check one part. Point clouds have no volume, so these two tools need a mesh.

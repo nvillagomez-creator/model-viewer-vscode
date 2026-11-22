@@ -44,7 +44,8 @@
 - The Pro tools row, the Pro buttons, the status bar, the Zovo Pro tab and the Pro window now count 1 free try ("1 free try", "0 of 1 free try used").
 - "Get Zovo Pro" now opens a Zovo Pro tab first. It shows the price (USD 19 once, for every Zovo extension, for life), the Pro tools of STL Viewer with the free try left for each, how the key reaches you, and a "Pay by card" button. The Pro window of a used tool adds "Not now (tell us why)".
 - After paying by card, "Open in VS Code" on the license page turns Zovo Pro on here in one click, with one message. VS Code asks first whether STL Viewer may open the link. "Copy key" and the new command "Zovo Pro: Enter a key" work too.
-- Prices and free features are unchanged. Nothing new shows on open.
+
+Prices and free features are unchanged. Nothing new shows on open.
 
 ## 0.2.6 (2026-11-13)
 
@@ -77,27 +78,39 @@
 
 ## 0.2.1 (2026-11-10)
 
+### Links to other Zovo extensions
+
 - "More free viewers" now starts with the Zovo extensions most related to this one. Picking one opens its Marketplace page, where you choose to install it.
 - The README has a "Support Zovo" section with GitHub Sponsors and the developer's GitHub profile, and "More tools by Zovo" lists related extensions.
 - The walkthrough ends with a step that links free Zovo extensions for the files that often come with this one. A link opens the extension page; nothing installs on its own.
 - The footer reads "Rate · More free viewers · Zovo Pro, USD 19 · PayPal · Hide". "Zovo Pro, USD 19" and the Marketplace Sponsor button open the Zovo Pro tier; "PayPal" opens the PayPal steps with the amount.
+
+### Zovo Pro
+
 - Zovo Pro buy path: the Pro message names the other Pro tools in STL Viewer and the number of Zovo extensions Pro covers, with 4 buttons: Get Zovo Pro (USD 19), Pay with PayPal, I already paid, Cancel. "I already paid" turns Pro on with GitHub Sponsors or a license key.
-- Turn Zovo Pro on once per computer: the other Zovo extensions you have pick it up from `~/.zovo/pro.json`, with no second sign-in or paste. After an unlock you get one offer to turn it on in your other Zovo tools; "Not now" is final.
+- Turn Zovo Pro on once per computer: the other Zovo extensions you have pick it up from `~/.zovo/pro.json`, with no second sign-in or paste. After you activate it, you get one offer to turn it on in your other Zovo tools; "Not now" is final.
 - "Support the developer" lists Zovo Pro first. Every Pro link opens the USD 19 Zovo Pro tier on GitHub Sponsors, not the general Sponsors page.
 - The 5 Zovo Pro commands share one "Zovo Pro" group in the Command Palette, with the same names in every Zovo extension.
-- Nothing that was free changed. No popup on open.
+
+Nothing that was free changed. No popup on open.
 
 ## 0.2.0 (2026-11-09)
+
+### Zovo Pro
 
 - New, optional Zovo Pro tools, each with 3 free tries on your computer:
   - Print check: size, volume, surface area, watertight or not (open, non-manifold and flipped edges, zero-area triangles, separate parts), problem edges marked on the model, and weight, filament length and material cost for 8 materials at your infill. Copy, or save as Markdown or JSON.
   - Section view: cut the model along X, Y or Z with a slider, see the cut face, read its area and perimeter, and save the outline as an SVG in millimetres.
   - Turntable export: a 360 degree GIF (480 to 800 pixels) or 72 PNG frames, with your view and background.
-- Everything that was free stays free: opening all six formats, measuring, the helpers, shading, the scene tree, animations, Copy and Screenshot. Nothing about Pro shows when a file opens. `modelViewer.showProFeatures: false` hides the Pro tools.
-- Zovo Pro is USD 19 once for every Zovo viewer: GitHub Sponsors, or PayPal for a license key. New commands: Get Zovo Pro, Unlock Zovo Pro with GitHub Sponsors, Enter Zovo Pro License Key, Remove Zovo Pro from This Editor.
+- Zovo Pro is USD 19 once for every Zovo viewer: GitHub Sponsors, or PayPal for a license key. New commands: Get Zovo Pro, Activate Zovo Pro with GitHub Sponsors, Enter Zovo Pro License Key, Remove Zovo Pro from This Editor.
+
+### Rating, fixes and links
+
 - The rating question now counts 2 models in 2 sessions at least 4 hours apart, also in a window that stays open, and "Rate it" opens Open VSX in Cursor, Windsurf and VSCodium. Rate comes first in the footer.
 - STL files whose facet normals are all zero (many exporters write them that way) no longer draw black: the normals are computed, and the status line says so.
 - "More free viewers" starts with the Zovo extensions most related to this one. The README names the custom format work offer.
+
+Everything that was free stays free: opening all six formats, measuring, the helpers, shading, the scene tree, animations, Copy and Screenshot. Nothing about Pro shows when a file opens. `modelViewer.showProFeatures: false` hides the Pro tools.
 
 ## 0.1.8 (2026-11-09)
 
