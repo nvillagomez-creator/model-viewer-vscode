@@ -189,7 +189,7 @@ Open a [format request](https://github.com/theluckystrike/model-viewer-vscode/is
 - [Audio Player & WAV Player, Music & Wave Viewer (MP3, FLAC)](https://marketplace.visualstudio.com/items?itemName=zovo.audio-preview-vscode) plays audio files with a waveform, a spectrogram and LUFS loudness.
 - [Font Viewer, TTF Viewer, OTF & WOFF Viewer, Font Preview](https://marketplace.visualstudio.com/items?itemName=zovo.font-viewer-vscode) opens TTF, OTF and WOFF fonts with a glyph grid and a type tester.
 
-See [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).
+See the [extension page on zovo.one](https://vscode.zovo.one/extensions/3d-model-viewer/) or [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).
 
 ## License
 

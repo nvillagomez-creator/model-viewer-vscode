@@ -2,7 +2,7 @@
   "name": "3d-model-viewer",
   "displayName": "STL Viewer, OBJ Viewer, GLB & glTF Viewer",
   "description": "STL viewer and 3D viewer for VS Code: a 3D model viewer, OBJ viewer, GLB viewer and glTF viewer. Also opens PLY and 3MF, with wireframe, glTF animations, a scene tree, model stats, point-to-point measuring and PNG screenshots, all offline.",
-  "version": "0.2.13",
+  "version": "0.2.14",
   "publisher": "zovo",
   "license": "MIT",
   "icon": "icon.png",

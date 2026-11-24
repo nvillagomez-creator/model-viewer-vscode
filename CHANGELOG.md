@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.14 (2026-11-24)
+
+- Changed: the Zovo Pro checkout tag now names the editor host (for example VS Code, Cursor, Windsurf or VSCodium) and shows the current editor name in prompts.
+- Changed: choosing "Not now (tell us why)" in the Zovo Pro window now closes the window in the editor without opening a browser tab.
+- Added: a link to the extension page on zovo.one in the README.
+- No price change. Free features stay free. Nothing shows when a file opens.
+
 ## 0.2.13 (2026-11-21)
 
 - Changed: the Zovo Pro window and the README say "Pay once. Key works offline, no account. 14-day refund." The seller is Zovo.

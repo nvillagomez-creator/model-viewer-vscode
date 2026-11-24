@@ -64,8 +64,8 @@ test('exp3: Pro panel order, card first (CONV8); each button opens 1 tagged URL;
     assert.equal(f.log.opened.length, 1, b + ': ' + f.log.opened.join(' '));
     urls[b] = decodeURIComponent(f.log.opened[0]);
   }
-  assert.match(urls[want[0]], new RegExp(`^https://license\\.zovo\\.one/pay/zovo-pro\\?client_reference_id=[^&]+_panel_${LISTING}(&|$)`));
-  assert.match(urls[want[1]], new RegExp(`^https://license\\.zovo\\.one/gh/zovo-pro\\?client_reference_id=[^&]+_panel_${LISTING}(&|$)`));
+  assert.match(urls[want[0]], new RegExp(`^https://license\\.zovo\\.one/pay/zovo-pro\\?client_reference_id=[^&]+_panel_${LISTING}_[a-z][a-z0-9-]{1,23}(&|$)`));
+  assert.match(urls[want[1]], new RegExp(`^https://license\\.zovo\\.one/gh/zovo-pro\\?client_reference_id=[^&]+_panel_${LISTING}_[a-z][a-z0-9-]{1,23}(&|$)`));
   assert.match(urls[want[2]], /^https:\/\/license\.zovo\.one\/buy\/zovo-pro/);
   for (const u of Object.values(urls)) assert.ok(!/stripe\.com|github\.com/.test(u), u);
 });

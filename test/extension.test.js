@@ -400,7 +400,7 @@ test('reach1: the Explorer entry opens the file and starts the tool when the tab
     await vscodeMock.commands.fns['modelViewer.zovoPro.section'](uriOf(other), [uriOf(other)]);
     assert.ok(state.infos.some(a => a[1] && a[1].modal && /Section view is part of Zovo Pro/.test(a[0])));
     assert.equal(f.sent.filter(m => m.type === 'zovoReachRun').length, 1, 'no second run without a try');
-    assert.ok(opened.some(u => /client_reference_id=[^&]*_ctx_3d(&|$)/.test(decodeURIComponent(u))), 'card link tagged ctx and the listing: ' + opened.join(' '));
+    assert.ok(opened.some(u => /client_reference_id=[^&]*_ctx_3d_[a-z][a-z0-9-]{1,23}(&|$)/.test(decodeURIComponent(u))), 'card link tagged ctx and the listing: ' + opened.join(' '));
   } finally { vscodeMock.env.openExternal = oe; state.modal = undefined; }
 });
 
