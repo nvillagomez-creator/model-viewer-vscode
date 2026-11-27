@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.15 (2026-11-27)
+
+- Changed: each Pro tool in the in-editor Zovo Pro tools picker now shows a short summary of what it audits, compares or exports before you run it.
+- Added: Open VSX links for related Zovo viewers and the Open VSX catalog in the README.
+- No price change. Free features stay free. Nothing shows when a file opens.
+
 ## 0.2.14
 
 - Confirmed live displayName parity with 0.2.13. (2026-11-24)

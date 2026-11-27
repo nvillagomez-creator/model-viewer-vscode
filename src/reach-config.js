@@ -10,26 +10,31 @@ module.exports = {
     {
       "id": "print",
       "title": "Print check",
+      "detail": "Audits mesh volume, weight, overhangs and non-manifold edges, then saves a Markdown or JSON report.",
       "command": "modelViewer.printCheck"
     },
     {
       "id": "section",
       "title": "Section view",
+      "detail": "Slices the mesh along X, Y or Z and exports a true-scale cross-section SVG.",
       "command": "modelViewer.sectionView"
     },
     {
       "id": "turntable",
       "title": "Turntable export",
+      "detail": "Exports a spinning turntable animation as a GIF or a folder of PNG frames.",
       "command": "modelViewer.turntableExport"
     },
     {
       "id": "asset",
       "title": "glTF asset check",
+      "detail": "Audits glTF and GLB buffers, normals, textures and budgets, then saves a Markdown or JSON report.",
       "command": "modelViewer.assetCheck"
     },
     {
       "id": "overlay",
       "title": "Overlay model",
+      "detail": "Overlays a second 3D model to compare shape, alignment and centre offset.",
       "command": "modelViewer.overlayModel"
     }
   ],

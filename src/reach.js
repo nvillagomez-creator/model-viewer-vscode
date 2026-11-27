@@ -186,7 +186,7 @@ function createReach(o) {
       const uri = activeUri();
       const left = tries();
       // EXP3 (CONV6 pattern): "PRO" on each tool row, $(lock) after its free try (no lock for a Pro user).
-      const items = tools.map((t) => reach1.pickItem({ label: t.title, description: reach1.triesLabel(left[t.id]), tool: t }, licensed() ? undefined : left[t.id]));
+      const items = tools.map((t) => reach1.pickItem({ label: t.title, description: reach1.triesLabel(left[t.id]), ...(t.detail ? { detail: t.detail } : {}), tool: t }, licensed() ? undefined : left[t.id]));
       items.push({ label: 'Get Zovo Pro', description: 'pay once, for the Pro tools in every Zovo extension', buy: true });
       if (typeof w.showQuickPick !== 'function') return undefined;
       const p = await w.showQuickPick(items, { title: `Zovo Pro tools (${s.name})`, placeHolder: 'Pick a Pro tool to run on this file' });

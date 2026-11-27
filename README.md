@@ -191,6 +191,14 @@ Open a [format request](https://github.com/theluckystrike/model-viewer-vscode/is
 
 See the [extension page on zovo.one](https://vscode.zovo.one/extensions/3d-model-viewer/) or [all Zovo extensions on the Marketplace](https://marketplace.visualstudio.com/publishers/zovo).
 
+### More Zovo viewers on Open VSX
+
+- [DXF Viewer & CAD Viewer](https://open-vsx.org/extension/zovo/dxf-viewer): open ASCII and binary DXF drawings with layers, measuring and PNG or SVG export.
+- [GCode Viewer & 3D Print Preview](https://open-vsx.org/extension/zovo/zovo-gcode-viewer): inspect GCode toolpaths in 3D layer by layer with print time and filament use.
+- [PDF Viewer (Dark Mode)](https://open-vsx.org/extension/zovo/pdf-viewer-dark): read PDF files in dark mode with search, outline and thumbnails.
+
+Browse all Zovo extensions for Cursor, Windsurf and VSCodium at [vscode.zovo.one/open-vsx](https://vscode.zovo.one/open-vsx/).
+
 ## License
 
 MIT. The viewer bundles [three.js](https://github.com/mrdoob/three.js) (MIT). See THIRD-PARTY-NOTICES.md.
